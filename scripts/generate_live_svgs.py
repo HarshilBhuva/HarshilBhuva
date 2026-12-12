@@ -21,7 +21,9 @@ import json
 import math
 import os
 import random
+import re
 import sys
+import textwrap
 import urllib.error
 import urllib.request
 from collections import Counter
@@ -34,15 +36,15 @@ USERNAME = os.environ.get("GITHUB_USER", "HarshilBhuva")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
 
-# ── Palette (cyber-blue matching profile theme) ──────────────────────────
-BG_DARK = "#07090f"
-BG_MID = "#0d1326"
-ACCENT = "#00aaff"
-ACCENT2 = "#2ea8e8"
-LINK_BLUE = "#1f6feb"
-TEXT_BRIGHT = "#e6f4ff"
-TEXT_DIM = "#6ea4c7"
-BORDER = "#1a3a5c"
+# ── Palette (Solar System theme) ─────────────────────────────────────────
+BG_DARK = "#05070f"
+BG_MID = "#0b1026"
+ACCENT = "#ffd36b"
+ACCENT2 = "#e0b34c"
+LINK_BLUE = "#3572A5"
+TEXT_BRIGHT = "#e6edf3"
+TEXT_DIM = "#9aa7c7"
+BORDER = "#1c2541"
 
 # Language colors (GitHub defaults)
 LANG_COLORS: dict[str, str] = {
@@ -160,8 +162,12 @@ def fetch_profile() -> dict[str, Any]:
               totalCount
               nodes {
                 name
+                description
+                url
                 pushedAt
+                diskUsage
                 stargazerCount
+                forkCount
                 primaryLanguage { name color }
                 languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
                   edges {
@@ -177,6 +183,7 @@ def fetch_profile() -> dict[str, Any]:
                   name
                   description
                   stargazerCount
+                  forkCount
                   primaryLanguage { name color }
                   url
                 }
@@ -197,7 +204,19 @@ def fetch_profile() -> dict[str, Any]:
         repo_nodes = u["repositories"]["nodes"]
         public_repos = u["repositories"]["totalCount"]
         total_stars = sum(r.get("stargazerCount", 0) for r in repo_nodes)
-        recent_repos = [{"name": r["name"], "pushed_at": r.get("pushedAt", "")} for r in repo_nodes]
+        recent_repos = [
+            {
+                "name": r["name"],
+                "description": r.get("description") or "",
+                "url": r.get("url") or f"https://github.com/{USERNAME}/{r['name']}",
+                "pushed_at": r.get("pushedAt", ""),
+                "size": r.get("diskUsage", 100),
+                "stargazerCount": r.get("stargazerCount", 0),
+                "forkCount": r.get("forkCount", 0),
+                "primaryLanguage": r.get("primaryLanguage") or {},
+            }
+            for r in repo_nodes
+        ]
 
         for r in repo_nodes:
             edges = (r.get("languages") or {}).get("edges") or []
@@ -227,7 +246,22 @@ def fetch_profile() -> dict[str, Any]:
         own_repos = [r for r in repos if not r.get("fork")]
         public_repos = user.get("public_repos", len(own_repos))
         total_stars = sum(r.get("stargazers_count", 0) for r in own_repos)
-        recent_repos = [{"name": r["name"], "pushed_at": r.get("pushed_at", "")} for r in own_repos]
+        recent_repos = [
+            {
+                "name": r["name"],
+                "description": r.get("description") or "",
+                "url": r.get("html_url") or f"https://github.com/{USERNAME}/{r['name']}",
+                "pushed_at": r.get("pushed_at", ""),
+                "size": r.get("size", 100),
+                "stargazerCount": r.get("stargazers_count", 0),
+                "forkCount": r.get("forks_count", 0),
+                "primaryLanguage": {
+                    "name": r.get("language") or "",
+                    "color": LANG_COLORS.get(r.get("language") or "", "#6ea4c7"),
+                } if r.get("language") else {},
+            }
+            for r in own_repos
+        ]
 
         for r in own_repos[:30]:
             full_name = r.get("full_name")
@@ -254,6 +288,24 @@ def fetch_profile() -> dict[str, Any]:
         avatar_url = user.get("avatar_url", "")
         followers = user.get("followers", 0)
         following = user.get("following", 0)
+
+        # Fallback: scrape public contribution calendar HTML (no token needed)
+        try:
+            cal_req = urllib.request.Request(
+                f"https://github.com/users/{USERNAME}/contributions",
+                headers={"User-Agent": "profile-svg-gen"},
+            )
+            with urllib.request.urlopen(cal_req, timeout=20) as resp:
+                cal_html = resp.read().decode("utf-8", errors="ignore")
+            m_total = re.search(r"([\d,]+)\s+contributions?\s+in\s+the\s+last\s+year", cal_html)
+            if m_total:
+                total_contributions = int(m_total.group(1).replace(",", ""))
+            level_map = {"0": 0, "1": 2, "2": 5, "3": 9, "4": 14}
+            for dm in re.finditer(r'data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"', cal_html):
+                contributions.append((dm.group(1), level_map.get(dm.group(2), 0)))
+            contributions.sort(key=lambda x: x[0])
+        except Exception:
+            pass
 
     busiest = max(contributions, key=lambda x: x[1]) if contributions else ("N/A", 0)
     active_days = sum(1 for _, c in contributions if c > 0)
@@ -312,20 +364,20 @@ def generate_contribution_city(data: dict[str, Any]) -> str:
 
     buildings: list[str] = []
 
-    # Color scale for buildings
+    # Color scale for buildings (Solar System gold & space palette)
     def building_color(count: int) -> tuple[str, str, str]:
         """Return (top, left, right) face colors based on intensity."""
         if count == 0:
-            return ("#151e30", "#0f1623", "#0a0f1a")
+            return ("#111833", "#0c1226", "#080c1a")
         ratio = count / max_count
         if ratio < 0.25:
-            return ("#0d3b6e", "#0a2d55", "#07203d")
+            return ("#4a3714", "#36280e", "#241b09")
         elif ratio < 0.50:
-            return ("#1565a8", "#104d82", "#0b3760")
+            return ("#8c661c", "#6b4d14", "#4d370d")
         elif ratio < 0.75:
-            return ("#1f8fd0", "#1770a5", "#10547a")
+            return ("#cfa032", "#a87f24", "#805f18")
         else:
-            return ("#00aaff", "#0088cc", "#006699")
+            return ("#ffd36b", "#e0b34c", "#b88e32")
 
     # Render back-to-front (top-left of grid first) for proper overlap
     for week_idx in range(52):
@@ -386,8 +438,8 @@ def generate_contribution_city(data: dict[str, Any]) -> str:
     </g>
     """
 
-    # Legend
-    legend_colors = ["#151e30", "#0d3b6e", "#1565a8", "#1f8fd0", "#00aaff"]
+    # Legend (Solar System gold ramp)
+    legend_colors = ["#111833", "#4a3714", "#8c661c", "#cfa032", "#ffd36b"]
     legend_labels = ["0", "1-3", "4-7", "8-12", "13+"]
     legend_items = []
     for i, (col, lbl) in enumerate(zip(legend_colors, legend_labels)):
@@ -418,23 +470,29 @@ def generate_contribution_city(data: dict[str, Any]) -> str:
                 except ValueError:
                     pass
 
+    rng_stars = random.Random(77)
+    city_stars = []
+    for _ in range(55):
+        sx = rng_stars.randint(10, W - 10)
+        sy = rng_stars.randint(10, 480)
+        sr = rng_stars.uniform(0.4, 1.3)
+        so = rng_stars.uniform(0.20, 0.70)
+        city_stars.append(f'<circle cx="{sx}" cy="{sy}" r="{sr:.1f}" fill="#fff" opacity="{so:.2f}"/>')
+
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img">
 <title>Contribution City – {h(data['login'])}</title>
 <desc>3D isometric contribution skyline showing {total} contributions over the last year</desc>
 <defs>
-  <linearGradient id="cc-bg" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="{BG_DARK}"/>
-    <stop offset="1" stop-color="{BG_MID}"/>
-  </linearGradient>
-  <linearGradient id="cc-ground" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#0a1628"/>
-    <stop offset="1" stop-color="#06101e"/>
+  <linearGradient id="cc-bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="{BG_MID}"/>
+    <stop offset="1" stop-color="{BG_DARK}"/>
   </linearGradient>
 </defs>
 <rect width="{W}" height="{H}" rx="16" fill="url(#cc-bg)"/>
 <rect x="1" y="1" width="{W-2}" height="{H-2}" rx="15" fill="none" stroke="{BORDER}" stroke-width="1"/>
+{''.join(city_stars)}
 <!-- Header -->
-<text x="40" y="38" fill="{ACCENT}" font-family="monospace" font-size="12" letter-spacing="3">GITHUB PROFILE // LIVE</text>
+<text x="40" y="38" fill="{ACCENT}" font-family="monospace" font-size="12" letter-spacing="3">SOLAR SYSTEM // CONTRIBUTION CITY</text>
 <text x="40" y="62" fill="{TEXT_BRIGHT}" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700">{h(data.get('name', USERNAME))}'s Contribution City</text>
 <!-- Skyline -->
 <g>
@@ -515,30 +573,41 @@ def _is_light_hex(hex_color: str) -> bool:
 
 
 def generate_solar_orbits(data: dict[str, Any]) -> str:
-    """Generate the animated solar-orbits SVG matching solar-orbits.svg."""
+    """Generate the animated solar-orbits SVG with public repositories in orbit."""
     W, H = 880, 520
     cx, cy = 440, 270
 
-    languages = data["languages"]  # list of (name, bytes)
-    lang_repos = data.get("lang_repos", {})
     lang_colors = data.get("lang_colors", LANG_COLORS)
-    recent_repos = data.get("repos", [])
-    total_lang_bytes = sum(b for _, b in languages) or 1
+    all_repos = data.get("repos", [])
+    pinned = data.get("pinned", [])
+    login_lower = data.get("login", USERNAME).lower()
 
-    # Top 5 languages (matching solar-orbits.svg 5 concentric orbits)
-    orbit_langs = languages[:5]
-    lang_summary_parts = []
-    for lang, lbytes in orbit_langs:
-        pct = max(1, round(lbytes / total_lang_bytes * 100))
-        lang_summary_parts.append(f"{lang} {pct}%")
-    aria_label = f"{data.get('name', data['login'])}'s languages as planets: {', '.join(lang_summary_parts)}"
+    # Select up to 6 public non-profile repos (pinned first, then recently pushed)
+    seen_names: set[str] = set()
+    orbit_repos: list[dict[str, Any]] = []
+    for r in pinned + all_repos:
+        rname = r.get("name", "")
+        if not rname or rname in seen_names:
+            continue
+        if rname.lower() == login_lower and len(all_repos) > 5:
+            continue
+        seen_names.add(rname)
+        orbit_repos.append(r)
+        if len(orbit_repos) >= 6:
+            break
+
+    repo_summary_parts = []
+    for r in orbit_repos:
+        plang = (r.get("primaryLanguage") or {}).get("name") or "Code"
+        repo_summary_parts.append(f"{r['name']} ({plang})")
+    aria_label = f"{data.get('name', data['login'])}'s public repositories in orbit: {', '.join(repo_summary_parts)}"
 
     # Collect needed symbols
     used_symbols: list[str] = []
     seen_sym: set[str] = set()
-    for lang, _ in orbit_langs:
-        key = lang.lower()
-        sym_id, sym_path = LANG_SYMBOLS.get(key, LANG_SYMBOLS["default"])
+    for r in orbit_repos:
+        plang = (r.get("primaryLanguage") or {}).get("name") or ""
+        sym_id, sym_path = LANG_SYMBOLS.get(plang.lower(), LANG_SYMBOLS["default"])
         if sym_id not in seen_sym:
             used_symbols.append(f'<symbol id="{sym_id}" viewBox="0 0 24 24">{sym_path}</symbol>')
             seen_sym.add(sym_id)
@@ -553,29 +622,39 @@ def generate_solar_orbits(data: dict[str, Any]) -> str:
         so = rng.uniform(0.20, 0.79)
         stars_svg.append(f'<circle cx="{sx}" cy="{sy}" r="{sr:.1f}" fill="#fff" opacity="{so:.2f}"/>')
 
-    # Orbits & animated planets
-    orbit_durations = [18.0, 29.3, 42.4, 56.9, 72.8]
-    orbit_begins = [0.0, 18.1, 10.0, 48.6, 34.4]
+    # Orbits & animated repository planets
+    n_orbits = max(len(orbit_repos), 1)
+    rx_step = 42 if n_orbits >= 6 else 50
+    rx_base = 120 if n_orbits >= 6 else 130
+    orbit_durations = [18.0, 29.3, 42.4, 56.9, 72.8, 88.5]
+    orbit_begins = [0.0, 18.1, 10.0, 48.6, 34.4, 62.0]
     orbit_elements = []
 
-    for i, (lang, lbytes) in enumerate(orbit_langs):
-        rx = 130 + i * 50
-        ry = rx // 2
-        pct = max(1, round(lbytes / total_lang_bytes * 100))
-        color = lang_colors.get(lang, LANG_COLORS.get(lang, "#6ea4c7"))
-        icon_fill = "#1f2328" if _is_light_hex(color) else "#ffffff"
+    max_size = max((r.get("size", 100) for r in orbit_repos), default=100) or 100
+    pinned_names = {p.get("name") for p in pinned}
 
-        # Planet radius scaled cleanly by % share (e.g. 81% -> 27.1, 6% -> 16.1, 1% -> 13.7)
-        planet_r = round(max(12.0, min(28.0, 12.0 + math.sqrt(pct) * 1.68)), 1)
+    for i, repo in enumerate(orbit_repos):
+        rx = rx_base + i * rx_step
+        ry = rx // 2
+        plang = (repo.get("primaryLanguage") or {}).get("name") or "Code"
+        pcolor = (repo.get("primaryLanguage") or {}).get("color") or lang_colors.get(plang, "#6ea4c7")
+        icon_fill = "#1f2328" if _is_light_hex(pcolor) else "#ffffff"
+
+        # Planet radius scaled by repo size + star boost (clamped 14..26)
+        size_ratio = math.sqrt(max(repo.get("size", 50), 10) / max_size)
+        stars = repo.get("stargazerCount", 0)
+        is_pin_boost = 2.0 if repo["name"] in pinned_names else 0.0
+        planet_r = round(max(13.5, min(26.0, 13.5 + size_ratio * 9.5 + min(stars, 5) * 0.6 + is_pin_boost)), 1)
         icon_size = round(planet_r * 1.04, 1)
         icon_offset = round(-icon_size / 2, 1)
         label_y = round(planet_r + 16)
 
-        sym_id, _ = LANG_SYMBOLS.get(lang.lower(), LANG_SYMBOLS["default"])
+        sym_id, _ = LANG_SYMBOLS.get(plang.lower(), LANG_SYMBOLS["default"])
 
-        # Orbiting moons = repos using this language (up to 3 moons)
-        repo_count = lang_repos.get(lang, 1)
-        moon_count = min(3, max(0, repo_count))
+        # Orbiting moons: 1 moon if pinned or has stars, +1 if has forks
+        moon_count = 1 if (repo["name"] in pinned_names or stars > 0) else 0
+        if repo.get("forkCount", 0) > 0:
+            moon_count += 1
         moons_svg = []
         for m in range(moon_count):
             m_dur = 4 + m * 2
@@ -591,15 +670,19 @@ def generate_solar_orbits(data: dict[str, Any]) -> str:
         x_start = cx - rx
         d_path = f"M{x_start},{cy} a{rx},{ry} 0 1,0 {rx * 2},0 a{rx},{ry} 0 1,0 -{rx * 2},0"
 
+        label_text = repo["name"]
+        if stars > 0:
+            label_text = f"{repo['name']} ★{stars}"
+
         orbit_elements.append(
             f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-dasharray="3 6"/>'
             f'<path id="orbit{i}" d="{d_path}" fill="none"/>'
             f'<g><g>'
-            f'<circle r="{planet_r}" fill="{color}"/>'
+            f'<circle r="{planet_r}" fill="{pcolor}"/>'
             f'<circle r="{planet_r}" fill="url(#shade)"/>'
             f'<use href="#{sym_id}" x="{icon_offset}" y="{icon_offset}" width="{icon_size}" height="{icon_size}" fill="{icon_fill}"/>'
             f'{"".join(moons_svg)}'
-            f'<text y="{label_y}" font-family="ui-monospace,SFMono-Regular,\'SF Mono\',Menlo,Consolas,monospace" font-size="11" fill="#e6edf3" text-anchor="middle">{h(lang)} {pct}%</text>'
+            f'<text y="{label_y}" font-family="ui-monospace,SFMono-Regular,\'SF Mono\',Menlo,Consolas,monospace" font-size="11" fill="#e6edf3" text-anchor="middle">{h(label_text)}</text>'
             f'</g><animateMotion dur="{dur:.1f}s" begin="-{begin:.1f}s" repeatCount="indefinite">'
             f'<mpath href="#orbit{i}" xlink:href="#orbit{i}"/></animateMotion></g>'
         )
@@ -627,7 +710,7 @@ def generate_solar_orbits(data: dict[str, Any]) -> str:
 
     # Comets (up to 3 most recently pushed repos)
     comets_svg = []
-    for k, repo in enumerate(recent_repos[:3]):
+    for k, repo in enumerate(all_repos[:3]):
         delay = k * 4
         y_start = 60 + k * 70
         y_end = 200 + k * 70
@@ -670,10 +753,191 @@ def generate_solar_orbits(data: dict[str, Any]) -> str:
         f'{sun_svg}'
         f'{"".join(comets_svg)}'
         f'<text x="24" y="34" font-family="ui-monospace,SFMono-Regular,\'SF Mono\',Menlo,Consolas,monospace" font-size="12" letter-spacing=".12em" fill="#ffffff" opacity=".85">SOLAR SYSTEM · @{login_upper}</text>'
-        f'<text x="856" y="504" font-family="ui-monospace,SFMono-Regular,\'SF Mono\',Menlo,Consolas,monospace" font-size="11" fill="#ffffff" opacity=".75" text-anchor="end">planets = languages · moons = repos · comets = recent pushes</text>'
+        f'<text x="856" y="504" font-family="ui-monospace,SFMono-Regular,\'SF Mono\',Menlo,Consolas,monospace" font-size="11" fill="#ffffff" opacity=".75" text-anchor="end">planets = repositories · moons = activity · comets = recent pushes</text>'
         f'</g></svg>'
     )
     return svg
+
+
+# ── Solar About & Solar Card SVG generators ──────────────────────────────
+def _twinkle_stars(w: int, h_px: int, count: int = 36, seed: int = 99) -> str:
+    """Deterministic twinkling starfield matching solar-about.svg / solar-card.svg."""
+    rng = random.Random(seed)
+    stars = []
+    for idx in range(count):
+        sx = rng.randint(10, w - 5)
+        sy = rng.randint(5, h_px + 40)
+        sr = rng.uniform(0.4, 1.7)
+        so = rng.uniform(0.21, 0.80)
+        if idx % 6 == 0:
+            delay = rng.uniform(0.2, 2.9)
+            stars.append(
+                f'<circle cx="{sx}" cy="{sy}" r="{sr:.1f}" fill="#ffffff" opacity="{so:.2f}" '
+                f'class="tw" style="animation-delay:{delay:.1f}s"/>'
+            )
+        else:
+            stars.append(f'<circle cx="{sx}" cy="{sy}" r="{sr:.1f}" fill="#ffffff" opacity="{so:.2f}"/>')
+    return "".join(stars)
+
+
+def generate_solar_about(data: dict[str, Any]) -> str:
+    """Generate THE SUN profile card matching solar-about.svg."""
+    W, H = 880, 230
+    name = data.get("name") or data["login"]
+    bio = (data.get("bio") or "").strip()
+    if not bio:
+        top_lang = data["languages"][0][0] if data.get("languages") else "Software"
+        recent = data.get("recent_repo")
+        if recent:
+            bio = f"{top_lang} developer. Working on {recent['name']} right now."
+        else:
+            bio = f"{top_lang} developer."
+    if len(bio) > 68:
+        bio = bio[:65].rstrip() + "..."
+
+    stats_line = (
+        f"{data['followers']} followers  ·  "
+        f"{data['public_repos']} repositories  ·  "
+        f"★ {data['total_stars']} stars"
+    )
+    aria_label = f"About {name}: {bio}"
+
+    avatar_uri = data.get("avatar_data_uri", "")
+    if avatar_uri:
+        avatar_el = (
+            f'<image href="{avatar_uri}" xlink:href="{avatar_uri}" '
+            f'x="720" y="61" width="124" height="124" preserveAspectRatio="xMidYMid slice" clip-path="url(#av-solar)"/>'
+        )
+    else:
+        initials = h((data.get("login", "HB")[:2]).upper())
+        avatar_el = (
+            f'<circle cx="782" cy="123" r="62" fill="#0d1326"/>'
+            f'<text x="782" y="132" text-anchor="middle" fill="#ffd36b" '
+            f'font-family="ui-monospace,SFMono-Regular,monospace" font-size="30" font-weight="700">{initials}</text>'
+        )
+
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+        f'width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{h(aria_label)}">'
+        f'<style>.tw{{animation:tw 3s ease-in-out infinite}}@keyframes tw{{50%{{opacity:.1}}}}'
+        f'@media (prefers-reduced-motion: reduce){{*{{animation:none!important}}}}</style>'
+        f'<defs>'
+        f'<linearGradient id="space" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0" stop-color="#0b1026"/><stop offset="1" stop-color="#05070f"/></linearGradient>'
+        f'<clipPath id="sky"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
+        f'<clipPath id="av-solar"><circle cx="782" cy="123" r="62"/></clipPath>'
+        f'</defs>'
+        f'<rect x="0" y="0" width="{W}" height="{H}" rx="18" fill="url(#space)"/>'
+        f'<g clip-path="url(#sky)">{_twinkle_stars(W, H, 36, seed=99)}</g>'
+        f'<text x="36" y="52" font-family="ui-monospace,SFMono-Regular,\'SF Mono\',Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing=".18em" fill="#ffd36b">THE SUN</text>'
+        f'<text x="36" y="104" font-family="-apple-system,BlinkMacSystemFont,\'Segoe UI\',\'Helvetica Neue\',sans-serif" font-size="30" font-weight="800" letter-spacing="-.02em" fill="#e6edf3">{h(name)}</text>'
+        f'{avatar_el}'
+        f'<circle cx="782" cy="123" r="64" fill="none" stroke="#ffd36b" stroke-width="4"/>'
+        f'<text x="36" y="140" font-family="-apple-system,BlinkMacSystemFont,\'Segoe UI\',\'Helvetica Neue\',sans-serif" font-size="17" fill="#e6edf3" fill-opacity=".86">{h(bio)}</text>'
+        f'<text x="36" y="190" font-family="ui-monospace,SFMono-Regular,\'SF Mono\',Menlo,Consolas,monospace" font-size="13" fill="#9aa7c7">{h(stats_line)}</text>'
+        f'</svg>'
+    )
+
+
+def generate_solar_card(repo: dict[str, Any], idx: int, lang_colors: dict[str, str]) -> str:
+    """Generate a MOON 0{idx} pinned project card matching solar-card.svg."""
+    W, H = 430, 204
+    rname = repo.get("name", "Repository")
+    desc = (repo.get("description") or "No description provided.").strip()
+    lines = textwrap.wrap(desc, width=42)
+    if len(lines) > 2:
+        lines = [lines[0], lines[1][:39].rstrip() + "..."]
+    elif not lines:
+        lines = [""]
+
+    stars = repo.get("stargazerCount", 0)
+    forks = repo.get("forkCount", 0)
+    plang = (repo.get("primaryLanguage") or {}).get("name") or "Code"
+    pcolor = (repo.get("primaryLanguage") or {}).get("color") or lang_colors.get(plang, "#6ea4c7")
+    icon_fill = "#1f2328" if _is_light_hex(pcolor) else "#ffffff"
+    sym_id, sym_path = LANG_SYMBOLS.get(plang.lower(), LANG_SYMBOLS["default"])
+
+    stats_str = f"★ {stars}   ⑂ {forks}"
+    badge_x = 30 + len(stats_str) * 7.6 + 16
+    icon_x = badge_x + 2.9
+    lang_text_x = badge_x + 23.5
+
+    desc_svg = f'<text x="30" y="114" font-family="-apple-system,BlinkMacSystemFont,\'Segoe UI\',\'Helvetica Neue\',sans-serif" font-size="13.5" fill="#e6edf3" fill-opacity=".8">{h(lines[0])}</text>'
+    if len(lines) > 1:
+        desc_svg += f'<text x="30" y="133" font-family="-apple-system,BlinkMacSystemFont,\'Segoe UI\',\'Helvetica Neue\',sans-serif" font-size="13.5" fill="#e6edf3" fill-opacity=".8">{h(lines[1])}</text>'
+
+    aria_label = f"{rname}: {desc}"
+
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+        f'width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{h(aria_label)}">'
+        f'<style>'
+        f'.tw{{animation:tw 3s ease-in-out infinite}}@keyframes tw{{50%{{opacity:.1}}}}'
+        f'.orbit{{animation:ob 8s ease-in-out infinite}}@keyframes ob{{50%{{transform:rotate(-8deg)}}}}'
+        f'@media (prefers-reduced-motion: reduce){{*{{animation:none!important}}}}'
+        f'</style>'
+        f'<defs><symbol id="{sym_id}" viewBox="0 0 24 24">{sym_path}</symbol></defs>'
+        f'<defs>'
+        f'<linearGradient id="space" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0" stop-color="#0b1026"/><stop offset="1" stop-color="#05070f"/></linearGradient>'
+        f'<clipPath id="sky"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
+        f'</defs>'
+        f'<rect x="0" y="0" width="{W}" height="{H}" rx="18" fill="url(#space)"/>'
+        f'<g clip-path="url(#sky)">{_twinkle_stars(W, H, 28, seed=100 + idx)}</g>'
+        f'<text x="30" y="48" font-family="ui-monospace,SFMono-Regular,\'SF Mono\',Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing=".18em" fill="#ffd36b">MOON {idx:02d}</text>'
+        f'<g class="orbit" style="transform-origin:370px 46px">'
+        f'<circle cx="370" cy="46" r="9.0" fill="{pcolor}"/>'
+        f'<ellipse cx="370" cy="46" rx="15.3" ry="4.0" fill="none" stroke="rgba(255,255,255,.45)"/>'
+        f'</g>'
+        f'<text x="30" y="88" font-family="ui-monospace,SFMono-Regular,\'SF Mono\',Menlo,Consolas,monospace" font-size="17" font-weight="800" fill="#e6edf3">{h(rname)}</text>'
+        f'{desc_svg}'
+        f'<text x="30" y="172" font-family="ui-monospace,SFMono-Regular,\'SF Mono\',Menlo,Consolas,monospace" font-size="12.5" font-weight="700" fill="#9aa7c7" xml:space="preserve">{h(stats_str)}</text>'
+        f'<rect x="{badge_x:.1f}" y="159" width="17" height="17" rx="3.7" fill="{pcolor}"/>'
+        f'<use href="#{sym_id}" x="{icon_x:.1f}" y="161.9" width="11.2" height="11.2" fill="{icon_fill}"/>'
+        f'<text x="{lang_text_x:.1f}" y="172" font-family="ui-monospace,SFMono-Regular,\'SF Mono\',Menlo,Consolas,monospace" font-size="12.5" font-weight="700" fill="#9aa7c7">{h(plang)}</text>'
+        f'</svg>'
+    )
+
+
+def update_readme_cards(card_repos: list[dict[str, Any]]) -> None:
+    """Update the linked pinned-repo card grid in README.md between markers."""
+    readme_path = os.path.join(os.path.dirname(ASSETS), "README.md")
+    if not os.path.exists(readme_path):
+        return
+    with open(readme_path, "r", encoding="utf-8") as f:
+        content = f.read()
+
+    start_marker = "<!-- SOLAR_CARDS_START -->"
+    end_marker = "<!-- SOLAR_CARDS_END -->"
+    if start_marker not in content or end_marker not in content:
+        return
+
+    rows = []
+    for i in range(0, len(card_repos), 2):
+        cells = []
+        for j in range(2):
+            idx = i + j
+            if idx < len(card_repos):
+                repo = card_repos[idx]
+                url = repo.get("url") or f"https://github.com/{USERNAME}/{repo['name']}"
+                cells.append(
+                    f'<td width="50%" align="center">\n'
+                    f'      <a href="{h(url)}">\n'
+                    f'        <img src="assets/solar-card-{idx + 1}.svg" alt="{h(repo["name"])}" width="100%"/>\n'
+                    f'      </a>\n'
+                    f'    </td>'
+                )
+            else:
+                cells.append('<td width="50%"></td>')
+        rows.append("  <tr>\n    " + "\n    ".join(cells) + "\n  </tr>")
+
+    grid_html = f'{start_marker}\n<table width="100%">\n' + "\n".join(rows) + f'\n</table>\n{end_marker}'
+    pattern = re.compile(re.escape(start_marker) + r".*?" + re.escape(end_marker), re.DOTALL)
+    new_content = pattern.sub(grid_html, content, count=1)
+    if new_content != content:
+        with open(readme_path, "w", encoding="utf-8") as f:
+            f.write(new_content)
+        print("    Updated README.md pinned-repo card links")
 
 
 # ── Main ─────────────────────────────────────────────────────────────────
@@ -704,7 +968,7 @@ def main() -> None:
     if data["recent_repo"]:
         print(f"    Latest push: {data['recent_repo']['name']}")
 
-    # Generate Solar Orbits
+    # 1. Solar Orbits (public repos in orbit)
     print("\n[*] Generating Solar Orbits SVG...")
     solar_svg = generate_solar_orbits(data)
     solar_path = os.path.join(ASSETS, "solar-orbits.svg")
@@ -712,16 +976,46 @@ def main() -> None:
         f.write(solar_svg)
     print(f"    Wrote {solar_path} ({len(solar_svg)} bytes)")
 
-    # Generate Contribution City (when contribution calendar is available)
+    # 2. Solar About (THE SUN card)
+    print("[*] Generating Solar About SVG...")
+    about_svg = generate_solar_about(data)
+    about_path = os.path.join(ASSETS, "solar-about.svg")
+    with open(about_path, "w", encoding="utf-8") as f:
+        f.write(about_svg)
+    print(f"    Wrote {about_path} ({len(about_svg)} bytes)")
+
+    # 3. Solar Cards (pinned repos, fallback to top non-profile repos)
+    login_lower = data["login"].lower()
+    card_repos = list(data["pinned"])
+    if not card_repos:
+        card_repos = [r for r in data["repos"] if r["name"].lower() != login_lower][:4]
+    card_repos = card_repos[:6]
+
+    # Remove stale solar-card-*.svg beyond current count
+    for old_idx in range(len(card_repos) + 1, 7):
+        stale = os.path.join(ASSETS, f"solar-card-{old_idx}.svg")
+        if os.path.exists(stale):
+            os.remove(stale)
+
+    for idx, repo in enumerate(card_repos, start=1):
+        card_svg = generate_solar_card(repo, idx, data.get("lang_colors", LANG_COLORS))
+        card_path = os.path.join(ASSETS, f"solar-card-{idx}.svg")
+        with open(card_path, "w", encoding="utf-8") as f:
+            f.write(card_svg)
+        print(f"    Wrote {card_path} ({len(card_svg)} bytes) -> {repo['name']}")
+
+    update_readme_cards(card_repos)
+
+    # 4. Contribution City (Solar System theme)
     if data["contributions"]:
-        print("[*] Generating Contribution City SVG...")
+        print("[*] Generating Contribution City SVG (Solar theme)...")
         city_svg = generate_contribution_city(data)
         city_path = os.path.join(ASSETS, "contribution-city.svg")
         with open(city_path, "w", encoding="utf-8") as f:
             f.write(city_svg)
         print(f"    Wrote {city_path} ({len(city_svg)} bytes)")
 
-    print("\n[✓] Done! SVGs generated with live data.")
+    print("\n[✓] Done! All Solar System SVGs generated with live data.")
 
 
 if __name__ == "__main__":

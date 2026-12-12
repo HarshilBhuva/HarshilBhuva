@@ -36,13 +36,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/solar-orbits.svg
+          git add README.md assets/solar-orbits.svg assets/solar-about.svg assets/solar-card-*.svg
           if [ -f assets/contribution-city.svg ]; then
             git add assets/contribution-city.svg
           fi
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore: daily auto-update solar-orbits SVG [skip ci]"
+            git commit -m "chore: daily auto-update solar system SVGs [skip ci]"
             git push
           fi

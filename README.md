@@ -191,8 +191,29 @@ const commander: Operator = {
 <h3 align="center">Solar System</h3>
 
 <p align="center">
-  <img src="assets/solar-orbits.svg" alt="HarshilBhuva Solar System — languages as planets, repos as moons, recent pushes as comets" width="100%"/>
+  <img src="assets/solar-orbits.svg" alt="HarshilBhuva Solar System — public repositories in orbit, comets = recent pushes" width="100%"/>
 </p>
+
+<p align="center">
+  <img src="assets/solar-about.svg" alt="THE SUN — COMMANDER profile card" width="100%"/>
+</p>
+
+<!-- SOLAR_CARDS_START -->
+<table width="100%">
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://github.com/HarshilBhuva/ArgusProwl">
+        <img src="assets/solar-card-1.svg" alt="ArgusProwl" width="100%"/>
+      </a>
+    </td>
+    <td width="50%" align="center">
+      <a href="https://github.com/HarshilBhuva/PacketHawk">
+        <img src="assets/solar-card-2.svg" alt="PacketHawk" width="100%"/>
+      </a>
+    </td>
+  </tr>
+</table>
+<!-- SOLAR_CARDS_END -->
 
 <p align="center">
   <img src="assets/section-divider.svg" alt="" width="640"/>
@@ -201,5 +222,5 @@ const commander: Operator = {
 <h3 align="center">Contribution Graph</h3>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/HarshilBhuva/HarshilBhuva/output/profile-night-view.svg" alt="Harshil Bhuva's 3D contribution graph in night view" width="100%"/>
+  <img src="assets/contribution-city.svg" alt="Harshil Bhuva's 3D contribution city in Solar System theme" width="100%"/>
 </p>
