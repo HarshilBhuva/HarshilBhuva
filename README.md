@@ -11,6 +11,9 @@
   <a href="https://github.com/HarshilBhuva/ArgusProwl"><img src="assets/solar-card-1.svg" alt="ArgusProwl" width="49%"/></a>&nbsp;
   <a href="https://github.com/HarshilBhuva/PacketHawk"><img src="assets/solar-card-2.svg" alt="PacketHawk" width="49%"/></a>
 </p>
+<p align="center">
+  <a href="https://github.com/HarshilBhuva/QuantaGuard"><img src="assets/solar-card-3.svg" alt="QuantaGuard" width="49%"/></a>
+</p>
 <!-- SOLAR_CARDS_END -->
 
 <p align="center">
