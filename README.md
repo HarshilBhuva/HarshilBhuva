@@ -33,10 +33,8 @@
 ```typescript
 const commander: Operator = {
   name:    "Harshil Bhuva",
-  role:    "Security Engineer · Penetration Testing",
-  mission: "Break things. Defend systems.",
-  focus:   ["Web Pentest (OWASP Juice Shop)", "Network", "SQLi"],
-  badges:  ["90-day streak", "Diamond League", "SQL Slayer", "Network Fundamentals"],
+  role:    "Security Engineer · Penetration Testing , Red Teamer",
+  focus:   ["Network Security , AI-ML , Detection Engineering"],
   mantra:  "Build to break · break to defend · repeat 🛡️",
 };
 ```
@@ -66,66 +64,6 @@ const commander: Operator = {
     <img src="https://assets.tryhackme.com/img/badges/injection.png" height="92" alt="SQL Slayer Badge" />
   </a>
 </p>
-
-<blockquote>
-  <p align="center"><code>90 days. Zero missed. Diamond League. The streak never stops.</code></p>
-</blockquote>
-
----
-
-<h3 align="center">Threat Intel &amp; Active Ops</h3>
-
-<details>
-<summary><code>agent status: OPERATIONAL</code></summary>
-
-| FIELD | VALUE |
-|---|---|
-| **Call sign** | COMMANDER |
-| **90-day streak** | ACTIVE — no missed days |
-| **League** | DIAMOND — top tier on TryHackMe |
-| **Weaknesses exploited** | SQL injection, network stacks |
-| **Attack vectors** | Web app, network, social |
-| **Primary focus** | OWASP Juice Shop → Web Pentest |
-| **Current mission** | Break things. Defend systems. |
-
-</details>
-
-<details>
-<summary><code>current loadout</code></summary>
-
-- **Flask API** — stood up a Flask app with a `/` health endpoint. Foundation for tooling and automation.
-- **OWASP Juice Shop** — primary range for web pen-testing. SQLi, auth, XSS, business logic.
-- **Burp Suite** — intercept, inspect, and exploit. The core web pentest weapon.
-- **Network Fundamentals** — locked in. Not just a badge, the base layer.
-- **SQL Injection** — SQL Slayer badge earned. Web app attack surface.
-
-</details>
-
-<details>
-<summary><code>threat model</code></summary>
-
-- **Web app attack surface** — OWASP Top 10, Juice Shop as the proving ground
-- **Network attack surface** — enumeration, lateral movement, protocol exploitation
-- **Social engineering** — the human firewall is the weakest link
-- **Defensive mindset** — build to break, break to defend, repeat
-
-</details>
-
-<details>
-<summary><code>roadmap</code></summary>
-
-- [x] 90-day streak
-- [x] Diamond League
-- [x] SQL Slayer
-- [x] Network Fundamentals
-- [ ] Web pentest specialization (OWASP Juice Shop)
-- [ ] API security
-- [ ] Cloud security
-- [ ] Red team fundamentals
-
-</details>
-
----
 
 <h3 align="center">Skills &amp; Tools</h3>
 
