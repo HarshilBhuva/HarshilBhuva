@@ -1,14 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="24" viewBox="0 0 800 24">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="28" viewBox="0 0 800 28" role="img" aria-label="Section divider">
   <defs>
-    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#0af" stop-opacity="0"/>
-      <stop offset="0.5" stop-color="#3f6ad8"/>
-      <stop offset="1" stop-color="#0af" stop-opacity="0"/>
+    <linearGradient id="div-left" gradientUnits="userSpaceOnUse" x1="20" y1="14" x2="352" y2="14">
+      <stop offset="0%" stop-color="#00aaff" stop-opacity="0"/>
+      <stop offset="65%" stop-color="#1f6feb" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#2ea8e8" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="div-right" gradientUnits="userSpaceOnUse" x1="448" y1="14" x2="780" y2="14">
+      <stop offset="0%" stop-color="#2ea8e8" stop-opacity="1"/>
+      <stop offset="35%" stop-color="#1f6feb" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#00aaff" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <line x1="0" y1="12" x2="340" y2="12" stroke="url(#lg)" stroke-width="1.5"/>
-  <polygon points="400,4 408,12 400,20 392,12" fill="#2ea8e8" opacity="0.9"/>
-  <circle cx="384" cy="12" r="2.2" fill="#0af" opacity="0.7"/>
-  <circle cx="416" cy="12" r="2.2" fill="#0af" opacity="0.7"/>
-  <line x1="460" y1="12" x2="800" y2="12" stroke="url(#lg)" stroke-width="1.5"/>
+
+  <!-- Main Tapered Signal Tracks -->
+  <line x1="20" y1="14" x2="352" y2="14" stroke="url(#div-left)" stroke-width="1.6"/>
+  <line x1="448" y1="14" x2="780" y2="14" stroke="url(#div-right)" stroke-width="1.6"/>
+
+  <!-- Subtle Secondary Telemetry Hairlines -->
+  <line x1="160" y1="9" x2="338" y2="9" stroke="#1f6feb" stroke-width="0.7" opacity="0.35"/>
+  <line x1="462" y1="19" x2="640" y2="19" stroke="#1f6feb" stroke-width="0.7" opacity="0.35"/>
+
+  <!-- Flanking Cyber Brackets and Nodes -->
+  <path d="M 366 8 L 360 14 L 366 20" fill="none" stroke="#1f6feb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 434 8 L 440 14 L 434 20" fill="none" stroke="#1f6feb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <circle cx="378" cy="14" r="2.2" fill="#00aaff" opacity="0.85"/>
+  <circle cx="422" cy="14" r="2.2" fill="#00aaff" opacity="0.85"/>
+
+  <!-- Center Reticle Diamond -->
+  <polygon points="400,4 410,14 400,24 390,14" fill="none" stroke="#1f6feb" stroke-width="1.4" opacity="0.85"/>
+  <polygon points="400,8 406,14 400,20 394,14" fill="#2ea8e8"/>
 </svg>

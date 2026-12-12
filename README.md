@@ -9,6 +9,62 @@
   <strong>~ Currently learning Web Penetration Testing using OWASP Juice Shop ~</strong>
 </p>
 
+<div align="center">
+
+```typescript
+const commander: Operator = {
+  name:      "Harshil Bhuva",
+  role:      "Cybersecurity Enthusiast · Aspiring Pen Test",
+  mission:   "Break things. Defend systems.",
+  focus:     ["Web Penth (OWASP Juice Shop)", "Network", "SQLi"],
+  badges:    ["90-day streak", "Diamond League", "SQL Slayer", "Network Fundamentals"],
+  mantra:    "Build to break · break to defend · repeat 🛡️",
+};
+```
+
+</div>
+
+<p align="center">
+  <img src="assets/section-divider.svg" alt="" width="640"/>
+</p>
+
+<h3 align="center">Field Projects</h3>
+
+<table width="100%">
+<tr>
+<td width="33%" valign="top">
+  <h4>🐦&nbsp; <a href="https://github.com/HarshilBhuva/ArgusProwl">ArgusProwl</a></h4>
+  <p>Modular host-based threat detection. Python.</p>
+  <p><sub>92% detection focus · HIDS</sub></p>
+</td>
+<td width="33%" valign="top">
+  <h4>📡&nbsp; <a href="https://github.com/HarshilBhuva/PacketHawk">PacketHawk</a></h4>
+  <p>Offline-first network threat analysis CLI. Rust.</p>
+  <p><sub>PCAP/PCAPNG · scanning · beaconing · DNS anomalies</sub></p>
+</td>
+<td width="33%" valign="top">
+  <h4>🎣&nbsp; <a href="https://github.com/HarshilBhuva/Phishing-URL-Checker">Phishing-URL-Checker</a></h4>
+  <p>Phishing URL analyzer. Python.</p>
+  <p><sub>Web · social-engineering defense</sub></p>
+</td>
+</tr>
+</table>
+
+<p align="center">
+  <img src="assets/section-divider.svg" alt="" width="640"/>
+</p>
+
+<h3 align="center">Signal</h3>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center"><strong>6</strong><br /><sub>Repos</sub></td>
+<td width="25%" align="center"><strong>819</strong><br /><sub>Contributions</sub></td>
+<td width="25%" align="center"><strong>90d</strong><br /><sub>Streak · ACTIVE</sub></td>
+<td width="25%" align="center"><strong>DIAMOND</strong><br /><sub>THM League</sub></td>
+</tr>
+</table>
+
 <p align="center">
   <img src="assets/section-divider.svg" alt="" width="640"/>
 </p>
@@ -126,6 +182,16 @@
   <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/html5/html5-original-wordmark.svg" width="40"/>
   <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/css3/css3-original-wordmark.svg" width="40"/>
   <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/php/php-original.svg" width="40"/>
+</p>
+
+<p align="center">
+  <img src="assets/section-divider.svg" alt="" width="640"/>
+</p>
+
+<h3 align="center">Solar System</h3>
+
+<p align="center">
+  <img src="assets/solar-orbits.svg" alt="HarshilBhuva Solar System — languages as planets, repos as moons, recent pushes as comets" width="100%"/>
 </p>
 
 <p align="center">
