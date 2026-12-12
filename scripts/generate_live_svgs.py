@@ -353,14 +353,11 @@ def generate_contribution_city(data: dict[str, Any]) -> str:
     # Find max for normalization
     max_count = max((c for _, c in days), default=1) or 1
 
-    # Isometric projection parameters
+    # Isometric projection parameters (centered in 1200x620, above y=510)
     W, H = 1200, 620
-    # Tile size
-    tw, th = 14, 8  # isometric tile half-width and half-height
-    # Building max height
+    tw, th = 11, 6  # isometric tile half-width and half-height
     max_h = 80
-    # Origin (bottom center of the grid)
-    ox, oy = 160, 420
+    ox, oy = 286, 445
 
     buildings: list[str] = []
 
@@ -379,15 +376,15 @@ def generate_contribution_city(data: dict[str, Any]) -> str:
         else:
             return ("#ffd36b", "#e0b34c", "#b88e32")
 
-    # Render back-to-front (top-left of grid first) for proper overlap
-    for week_idx in range(52):
+    # Render back-to-front (week 51 -> 0, day 0 -> 6) for proper isometric overlap
+    for week_idx in range(51, -1, -1):
         for day_idx in range(7):
             idx = week_idx * 7 + day_idx
             _, count = days[idx]
 
-            # Isometric position
-            ix = ox + (week_idx - day_idx) * tw
-            iy = oy + (week_idx + day_idx) * th
+            # Isometric position (weeks go up-right, days go down-right)
+            ix = ox + (week_idx + day_idx) * tw
+            iy = oy + (day_idx - week_idx) * th
 
             # Building height
             bh = 3 if count == 0 else int(3 + (count / max_count) * max_h)
@@ -449,7 +446,7 @@ def generate_contribution_city(data: dict[str, Any]) -> str:
             f'<text x="{lx + 17}" y="588" fill="{TEXT_DIM}" font-family="monospace" font-size="10">{lbl}</text>'
         )
 
-    # Month labels along top
+    # Month labels along front-bottom edge (day_idx = 6)
     month_labels = []
     if contributions:
         last_month = -1
@@ -460,12 +457,11 @@ def generate_contribution_city(data: dict[str, Any]) -> str:
                     dt = datetime.strptime(days[idx][0], "%Y-%m-%d")
                     if dt.month != last_month:
                         last_month = dt.month
-                        mx = ox + (week_idx) * tw - 3 * tw
-                        my = oy + week_idx * th - 7 * th - 10
+                        mx = ox + (week_idx + 6) * tw
+                        my = oy + (6 - week_idx) * th + 26
                         month_labels.append(
                             f'<text x="{mx}" y="{my}" fill="{TEXT_DIM}" '
-                            f'font-family="monospace" font-size="10" opacity=".6">'
-                            f'{dt.strftime("%b")}</text>'
+                            f'font-family="monospace" font-size="10" opacity=".65">{dt.strftime("%b")}</text>'
                         )
                 except ValueError:
                     pass
@@ -786,12 +782,12 @@ def generate_solar_about(data: dict[str, Any]) -> str:
     name = data.get("name") or data["login"]
     bio = (data.get("bio") or "").strip()
     if not bio:
-        top_lang = data["languages"][0][0] if data.get("languages") else "Software"
+        role = os.environ.get("PROFILE_ROLE", "Security Engineer")
         recent = data.get("recent_repo")
         if recent:
-            bio = f"{top_lang} developer. Working on {recent['name']} right now."
+            bio = f"{role}. Working on {recent['name']} right now."
         else:
-            bio = f"{top_lang} developer."
+            bio = f"{role}."
     if len(bio) > 68:
         bio = bio[:65].rstrip() + "..."
 
@@ -914,24 +910,20 @@ def update_readme_cards(card_repos: list[dict[str, Any]]) -> None:
 
     rows = []
     for i in range(0, len(card_repos), 2):
-        cells = []
+        links = []
         for j in range(2):
             idx = i + j
             if idx < len(card_repos):
                 repo = card_repos[idx]
                 url = repo.get("url") or f"https://github.com/{USERNAME}/{repo['name']}"
-                cells.append(
-                    f'<td width="50%" align="center">\n'
-                    f'      <a href="{h(url)}">\n'
-                    f'        <img src="assets/solar-card-{idx + 1}.svg" alt="{h(repo["name"])}" width="100%"/>\n'
-                    f'      </a>\n'
-                    f'    </td>'
+                links.append(
+                    f'<a href="{h(url)}">'
+                    f'<img src="assets/solar-card-{idx + 1}.svg" alt="{h(repo["name"])}" width="49%"/>'
+                    f'</a>'
                 )
-            else:
-                cells.append('<td width="50%"></td>')
-        rows.append("  <tr>\n    " + "\n    ".join(cells) + "\n  </tr>")
+        rows.append('<p align="center">\n  ' + "&nbsp;\n  ".join(links) + "\n</p>")
 
-    grid_html = f'{start_marker}\n<table width="100%">\n' + "\n".join(rows) + f'\n</table>\n{end_marker}'
+    grid_html = f'{start_marker}\n' + "\n".join(rows) + f'\n{end_marker}'
     pattern = re.compile(re.escape(start_marker) + r".*?" + re.escape(end_marker), re.DOTALL)
     new_content = pattern.sub(grid_html, content, count=1)
     if new_content != content:

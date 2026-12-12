@@ -199,20 +199,10 @@ const commander: Operator = {
 </p>
 
 <!-- SOLAR_CARDS_START -->
-<table width="100%">
-  <tr>
-    <td width="50%" align="center">
-      <a href="https://github.com/HarshilBhuva/ArgusProwl">
-        <img src="assets/solar-card-1.svg" alt="ArgusProwl" width="100%"/>
-      </a>
-    </td>
-    <td width="50%" align="center">
-      <a href="https://github.com/HarshilBhuva/PacketHawk">
-        <img src="assets/solar-card-2.svg" alt="PacketHawk" width="100%"/>
-      </a>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://github.com/HarshilBhuva/ArgusProwl"><img src="assets/solar-card-1.svg" alt="ArgusProwl" width="49%"/></a>&nbsp;
+  <a href="https://github.com/HarshilBhuva/PacketHawk"><img src="assets/solar-card-2.svg" alt="PacketHawk" width="49%"/></a>
+</p>
 <!-- SOLAR_CARDS_END -->
 
 <p align="center">
