@@ -126,6 +126,7 @@ def fetch_profile() -> dict[str, Any]:
     lang_repos: Counter[str] = Counter()
     lang_colors: dict[str, str] = dict(LANG_COLORS)
     contributions: list[tuple[str, int]] = []
+    cal_weeks: list[list[tuple[str, int]]] = []
     pinned: list[dict[str, Any]] = []
     recent_repos: list[dict[str, Any]] = []
     total_stars = 0
@@ -148,6 +149,7 @@ def fetch_profile() -> dict[str, Any]:
                   contributionDays {
                     contributionCount
                     date
+                    weekday
                   }
                 }
               }
@@ -196,9 +198,15 @@ def fetch_profile() -> dict[str, Any]:
         u = gql["data"]["user"]
         cal_data = u["contributionsCollection"]["contributionCalendar"]
         total_contributions = cal_data["totalContributions"]
+        cal_weeks: list[list[tuple[str, int]]] = []
         for week in cal_data["weeks"]:
+            w_slots: list[tuple[str, int]] = [("", 0)] * 7
             for day in week["contributionDays"]:
+                wd = day.get("weekday", 0)
+                if 0 <= wd < 7:
+                    w_slots[wd] = (day["date"], day["contributionCount"])
                 contributions.append((day["date"], day["contributionCount"]))
+            cal_weeks.append(w_slots)
 
         pinned = [n for n in u["pinnedItems"]["nodes"] if n]
         repo_nodes = u["repositories"]["nodes"]
@@ -323,6 +331,7 @@ def fetch_profile() -> dict[str, Any]:
         "total_stars": total_stars,
         "total_contributions": total_contributions,
         "contributions": contributions,
+        "cal_weeks": cal_weeks,
         "busiest_day": busiest,
         "active_days": active_days,
         "languages": lang_counter.most_common(10),
@@ -342,13 +351,17 @@ def generate_contribution_city(data: dict[str, Any]) -> str:
     busiest_date, busiest_count = data["busiest_day"]
     active = data["active_days"]
 
-    # We'll render the last 52 weeks (364 days) as a 52×7 grid
-    # Take last 52*7 = 364 entries (or all if fewer)
-    days = contributions[-(52 * 7):]
-
-    # Pad to exactly 52*7
-    while len(days) < 52 * 7:
-        days.insert(0, ("", 0))
+    # Prefer structured 7-day Sun-Sat weeks from GraphQL; fall back to flat list
+    cal_weeks = data.get("cal_weeks") or []
+    if cal_weeks:
+        weeks_grid = list(cal_weeks[-52:])
+        while len(weeks_grid) < 52:
+            weeks_grid.insert(0, [("", 0)] * 7)
+        days = [slot for w in weeks_grid for slot in w]
+    else:
+        days = list(contributions[-(52 * 7):])
+        while len(days) < 52 * 7:
+            days.insert(0, ("", 0))
 
     # Find max for normalization
     max_count = max((c for _, c in days), default=1) or 1
@@ -361,12 +374,12 @@ def generate_contribution_city(data: dict[str, Any]) -> str:
 
     buildings: list[str] = []
 
-    # Color scale for buildings (Solar System gold & space palette)
+    # Color scale for buildings (Solar System gold & space palette, sqrt-scaled)
     def building_color(count: int) -> tuple[str, str, str]:
         """Return (top, left, right) face colors based on intensity."""
         if count == 0:
             return ("#111833", "#0c1226", "#080c1a")
-        ratio = count / max_count
+        ratio = math.sqrt(count / max_count)
         if ratio < 0.25:
             return ("#4a3714", "#36280e", "#241b09")
         elif ratio < 0.50:
@@ -386,8 +399,8 @@ def generate_contribution_city(data: dict[str, Any]) -> str:
             ix = ox + (week_idx + day_idx) * tw
             iy = oy + (day_idx - week_idx) * th
 
-            # Building height
-            bh = 3 if count == 0 else int(3 + (count / max_count) * max_h)
+            # Building height (sqrt-scaled so normal days & spike days both read clearly)
+            bh = 3 if count == 0 else int(5 + math.sqrt(count / max_count) * max_h)
 
             top_col, left_col, right_col = building_color(count)
 
