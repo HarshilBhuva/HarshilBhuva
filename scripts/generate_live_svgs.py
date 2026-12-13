@@ -1021,16 +1021,17 @@ def generate_solar_loadout() -> str:
         ("diamond", "https://tryhackme.com/COMMANDER/badges/diamond-league?utm_campaign=social_share&amp;utm_medium=social&amp;utm_content=badge&amp;utm_source=copy&amp;sharerId=6725fe52cf0dbd27420aa137"),
         ("sqlslayer", "https://tryhackme.com/COMMANDER/badges/sql-slayer?utm_campaign=social_share&amp;utm_medium=social&amp;utm_content=badge&amp;utm_source=copy&amp;sharerId=6725fe52cf0dbd27420aa137"),
         ("owasp10", "https://tryhackme.com/COMMANDER/badges/owasp-10?utm_campaign=social_share&amp;utm_medium=social&amp;utm_content=badge&amp;utm_source=copy&amp;share_date=2026-12-13&amp;sharerId=6725fe52cf0dbd27420aa137"),
+        ("aoc5sidequest1", "https://tryhackme.com/COMMANDER/badges/aoc5sidequest1?utm_campaign=social_share&amp;utm_medium=social&amp;utm_content=badge&amp;utm_source=copy&amp;share_date=2026-12-13&amp;sharerId=6725fe52cf0dbd27420aa137"),
     ]
     badge_els = []
     for idx, (key, badge_url) in enumerate(badges):
         if key not in assets:
             continue
-        bx = 59 + idx * 88
+        bx = 58 + idx * 74
         uri = assets[key]
         badge_els.append(
             f'<a href="{badge_url}" target="_blank">'
-            f'<image href="{uri}" x="{bx}" y="198" width="68" height="68" preserveAspectRatio="xMidYMid meet"/>'
+            f'<image href="{uri}" x="{bx}" y="202" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>'
             f'</a>'
         )
 
