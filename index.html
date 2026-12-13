@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COMMANDER — Harshil Bhuva | Security Engineer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #05070f;
+      color: #e6edf3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+    }
+    .container {
+      width: 100%;
+      max-width: 880px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .profile {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .buttons a {
+      display: inline-block;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .buttons a:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+    .buttons img {
+      display: block;
+      width: 210px;
+      height: 44px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <img class="profile" src="assets/solar-profile.svg" alt="COMMANDER — Solar System Profile" />
+    <nav class="buttons" aria-label="Profile and Contact Links">
+      <a href="https://www.linkedin.com/in/harshil-bhuva184/" target="_blank" rel="noopener noreferrer">
+        <img src="assets/btn-linkedin.svg" alt="LinkedIn" />
+      </a>
+      <a href="https://tryhackme.com/p/COMMANDER" target="_blank" rel="noopener noreferrer">
+        <img src="assets/btn-tryhackme.svg" alt="TryHackMe" />
+      </a>
+      <a href="mailto:harshilbhuva@outlook.com">
+        <img src="assets/btn-email.svg" alt="Email harshilbhuva@outlook.com" />
+      </a>
+    </nav>
+  </main>
+</body>
+</html>
