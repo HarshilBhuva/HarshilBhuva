@@ -971,6 +971,121 @@ def generate_solar_loadout() -> str:
     )
 
 
+def _embed_svg_section(
+    raw_svg: str,
+    x: int,
+    y: int,
+    w: int,
+    h_px: int,
+    prefix: str,
+    strip_bg: bool = True,
+) -> str:
+    """Embed a generated SVG into a unified canvas with prefixed IDs and optional background stripping."""
+    vb_match = re.search(r'viewBox="([^"]+)"', raw_svg)
+    vb = vb_match.group(1) if vb_match else f"0 0 {w} {h_px}"
+
+    start = raw_svg.find(">")
+    end = raw_svg.rfind("</svg>")
+    body = raw_svg[start + 1 : end] if (start != -1 and end != -1) else raw_svg
+
+    ids = set(re.findall(r'\bid="([^"]+)"', body))
+    for old_id in sorted(ids, key=len, reverse=True):
+        new_id = f"{prefix}_{old_id}"
+        body = body.replace(f'id="{old_id}"', f'id="{new_id}"')
+        body = body.replace(f"url(#{old_id})", f"url(#{new_id})")
+        body = body.replace(f'href="#{old_id}"', f'href="#{new_id}"')
+
+    if strip_bg:
+        body = re.sub(r'<rect[^>]*fill="url\(#[^)]+\)"[^>]*/>', "", body, count=1)
+        body = re.sub(r'<rect[^>]*width="(?:880|1200)"[^>]*fill="#05070f"[^>]*/>', "", body, count=1)
+        body = re.sub(r'<rect x="1" y="1" width="1198" height="618"[^>]*/>', "", body)
+        body = re.sub(r'<g clip-path="url\(#[^)]*sky\)">.*?</g>', "", body, count=1, flags=re.DOTALL)
+        body = re.sub(r'<circle cx="\d+" cy="\d+" r="[\d.]+" fill="#fff" opacity="[\d.]+"/>', "", body)
+
+    return f'<svg x="{x}" y="{y}" width="{w}" height="{h_px}" viewBox="{vb}">{body}</svg>'
+
+
+def generate_solar_profile(
+    about_svg: str,
+    orbits_svg: str,
+    card_svgs: list[str],
+    city_svg: str | None,
+    loadout_svg: str,
+) -> str:
+    """Combine all Solar System SVGs into one unified SVG with dynamic height for pinned moons."""
+    W = 880
+    sections: list[str] = []
+    dividers: list[int] = []
+    y = 0
+
+    # 1. Solar About (880 x 256)
+    sections.append(_embed_svg_section(about_svg, 0, y, W, 256, "about", strip_bg=True))
+    y += 256
+    dividers.append(y)
+
+    # 2. Solar Orbits (880 x 520)
+    y += 8
+    sections.append(_embed_svg_section(orbits_svg, 0, y, W, 520, "orbits", strip_bg=True))
+    y += 520
+
+    # 3. Pinned Project Moons (dynamic rows of 2)
+    if card_svgs:
+        dividers.append(y + 8)
+        y += 24
+        card_w, card_h = 414, 196
+        gap_x, gap_y = 16, 16
+        rows = [card_svgs[i : i + 2] for i in range(0, len(card_svgs), 2)]
+        for r_idx, row_cards in enumerate(rows):
+            row_w = len(row_cards) * card_w + (len(row_cards) - 1) * gap_x
+            start_x = (W - row_w) // 2
+            cy = y + r_idx * (card_h + gap_y)
+            for c_idx, c_svg in enumerate(row_cards):
+                cx = start_x + c_idx * (card_w + gap_x)
+                idx = r_idx * 2 + c_idx + 1
+                sections.append(
+                    f'<rect x="{cx}" y="{cy}" width="{card_w}" height="{card_h}" rx="15" '
+                    f'fill="none" stroke="#ffd36b" stroke-opacity="0.22" stroke-width="1"/>'
+                )
+                sections.append(_embed_svg_section(c_svg, cx, cy, card_w, card_h, f"moon{idx}", strip_bg=False))
+        y += len(rows) * card_h + (len(rows) - 1) * gap_y + 20
+
+    # 4. Contribution City (1200x620 -> 880x455)
+    if city_svg:
+        dividers.append(y + 8)
+        y += 16
+        sections.append(_embed_svg_section(city_svg, 0, y, W, 455, "city", strip_bg=True))
+        y += 455
+
+    # 5. Solar Loadout (880 x 600)
+    dividers.append(y + 8)
+    y += 16
+    sections.append(_embed_svg_section(loadout_svg, 0, y, W, 600, "loadout", strip_bg=True))
+    y += 600
+
+    H = y
+    divider_els = "".join(
+        f'<line x1="36" y1="{dy}" x2="{W - 36}" y2="{dy}" stroke="#ffd36b" stroke-opacity="0.16" stroke-width="1"/>'
+        for dy in dividers
+    )
+
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+        f'width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="COMMANDER — Solar System Profile">'
+        f'<style>.tw{{animation:tw 3s ease-in-out infinite}}@keyframes tw{{50%{{opacity:.1}}}}'
+        f'@media (prefers-reduced-motion: reduce){{*{{animation:none!important}}}}</style>'
+        f'<defs>'
+        f'<linearGradient id="space" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0" stop-color="#0b1026"/><stop offset="1" stop-color="#05070f"/></linearGradient>'
+        f'<clipPath id="sky"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
+        f'</defs>'
+        f'<rect x="0" y="0" width="{W}" height="{H}" rx="18" fill="url(#space)"/>'
+        f'<g clip-path="url(#sky)">{_twinkle_stars(W, H, max(120, H // 14), seed=42)}</g>'
+        f'{divider_els}'
+        f'{"".join(sections)}'
+        f'</svg>'
+    )
+
+
 def generate_solar_card(repo: dict[str, Any], idx: int, lang_colors: dict[str, str]) -> str:
     """Generate a MOON 0{idx} pinned project card matching solar-card.svg."""
     W, H = 430, 204
@@ -1125,8 +1240,10 @@ def main() -> None:
         if os.path.exists(stale):
             os.remove(stale)
 
+    card_svgs: list[str] = []
     for idx, repo in enumerate(card_repos, start=1):
         card_svg = generate_solar_card(repo, idx, data.get("lang_colors", LANG_COLORS))
+        card_svgs.append(card_svg)
         card_path = os.path.join(ASSETS, f"solar-card-{idx}.svg")
         with open(card_path, "w", encoding="utf-8") as f:
             f.write(card_svg)
@@ -1135,6 +1252,7 @@ def main() -> None:
     update_readme_cards(card_repos)
 
     # 4. Contribution City (Solar System theme)
+    city_svg: str | None = None
     if data["contributions"]:
         print("[*] Generating Contribution City SVG (Solar theme)...")
         city_svg = generate_contribution_city(data)
@@ -1150,6 +1268,14 @@ def main() -> None:
     with open(loadout_path, "w", encoding="utf-8") as f:
         f.write(loadout_svg)
     print(f"    Wrote {loadout_path} ({len(loadout_svg)} bytes)")
+
+    # 6. Unified Solar Profile SVG (dynamic height for pinned moons)
+    print("[*] Generating Unified Solar Profile SVG...")
+    profile_svg = generate_solar_profile(about_svg, solar_svg, card_svgs, city_svg, loadout_svg)
+    profile_path = os.path.join(ASSETS, "solar-profile.svg")
+    with open(profile_path, "w", encoding="utf-8") as f:
+        f.write(profile_svg)
+    print(f"    Wrote {profile_path} ({len(profile_svg)} bytes)")
 
     print("\n[✓] Done! All Solar System SVGs generated with live data.")
 
