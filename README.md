@@ -22,42 +22,14 @@
 
 <p align="center">
   <a href="https://tryhackme.com/p/COMMANDER" target="_blank">
-    <img src="https://tryhackme-badges.s3.amazonaws.com/COMMANDER.png?cachE=2026-03-28" alt="TryHackMe Badge" />
+    <img src="assets/solar-loadout.svg" alt="TryHackMe COMMANDER Badges and Skills &amp; Tools" width="100%"/>
   </a>
-</p>
-
-<p align="center">
-  <a href="https://tryhackme.com/COMMANDER/badges/90-day-streak?utm_campaign=social_share&utm_medium=social&utm_content=badge&utm_source=copy&sharerId=6725fe52cf0dbd27420aa137" target="_blank">
-    <img src="https://assets.tryhackme.com/img/badges/streak90.svg" height="92" alt="90 Day Streak Badge" />
-  </a>
-  &nbsp;
-  <a href="https://tryhackme.com/COMMANDER/badges/network-fundamentals?utm_campaign=social_share&utm_medium=social&utm_content=badge&utm_source=copy&sharerId=6725fe52cf0dbd27420aa137" target="_blank">
-    <img src="https://assets.tryhackme.com/img/badges/networkfundamentals.png" height="92" alt="Network Fundamentals Badge" />
-  </a>
-  &nbsp;
-  <a href="https://tryhackme.com/COMMANDER/badges/diamond-league?utm_campaign=social_share&utm_medium=social&utm_content=badge&utm_source=copy&sharerId=6725fe52cf0dbd27420aa137" target="_blank">
-    <img src="https://github.com/user-attachments/assets/e3005450-2d10-4311-869d-fe7a095449e4" height="92" alt="Diamond League" />
-  </a>
-  &nbsp;
-  <a href="https://tryhackme.com/COMMANDER/badges/sql-slayer?utm_campaign=social_share&utm_medium=social&utm_content=badge&utm_source=copy&sharerId=6725fe52cf0dbd27420aa137" target="_blank">
-    <img src="https://assets.tryhackme.com/img/badges/injection.png" height="92" alt="SQL Slayer Badge" />
-  </a>
-</p>
-
-<h3 align="center">Skills &amp; Tools</h3>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/linux/linux-original.svg" width="38" alt="Linux"/>
-  <img src="https://tryhackme-images.s3.amazonaws.com/room-icons/66704dd0e54a1f39bff7b1a1-1735574256490" width="38" alt="TryHackMe"/>
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg" width="38" alt="Python"/>
-  <img src="https://www.vectorlogo.zone/logos/git-scm/git-scm-icon.svg" width="38" alt="Git"/>
-  <img src="https://cdnjs.cloudflare.com/ajax/libs/simple-icons/15.15.0/burpsuite.svg" width="38" alt="Burp Suite"/>
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mysql/mysql-original-wordmark.svg" width="38" alt="MySQL"/>
-  <img src="https://www.vectorlogo.zone/logos/figma/figma-icon.svg" width="38" alt="Figma"/>
-  <img src="https://www.vectorlogo.zone/logos/firebase/firebase-icon.svg" width="38" alt="Firebase"/>
-  <img src="https://www.vectorlogo.zone/logos/flutterio/flutterio-icon.svg" width="38" alt="Flutter"/>
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/vscode/vscode-original.svg" width="38" alt="VS Code"/>
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/html5/html5-original-wordmark.svg" width="38" alt="HTML5"/>
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/css3/css3-original-wordmark.svg" width="38" alt="CSS3"/>
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/php/php-original.svg" width="38" alt="PHP"/>
+  <br/>
+  <sub>
+    Verify Badges:
+    <a href="https://tryhackme.com/COMMANDER/badges/90-day-streak?utm_campaign=social_share&utm_medium=social&utm_content=badge&utm_source=copy&sharerId=6725fe52cf0dbd27420aa137" target="_blank">90 Day Streak</a> ·
+    <a href="https://tryhackme.com/COMMANDER/badges/network-fundamentals?utm_campaign=social_share&utm_medium=social&utm_content=badge&utm_source=copy&sharerId=6725fe52cf0dbd27420aa137" target="_blank">Network Fundamentals</a> ·
+    <a href="https://tryhackme.com/COMMANDER/badges/diamond-league?utm_campaign=social_share&utm_medium=social&utm_content=badge&utm_source=copy&sharerId=6725fe52cf0dbd27420aa137" target="_blank">Diamond League</a> ·
+    <a href="https://tryhackme.com/COMMANDER/badges/sql-slayer?utm_campaign=social_share&utm_medium=social&utm_content=badge&utm_source=copy&sharerId=6725fe52cf0dbd27420aa137" target="_blank">SQL Slayer</a>
+  </sub>
 </p>

@@ -857,6 +857,101 @@ def generate_solar_about(data: dict[str, Any]) -> str:
     )
 
 
+def generate_solar_loadout() -> str:
+    """Generate Solar-themed TryHackMe badges and Skills & Tools SVG."""
+    W, H = 880, 476
+    cache_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loadout_assets.json")
+    assets: dict[str, str] = {}
+    if os.path.exists(cache_path):
+        with open(cache_path, encoding="utf-8") as f:
+            assets = json.load(f)
+
+    try:
+        req = urllib.request.Request(
+            "https://tryhackme-badges.s3.amazonaws.com/COMMANDER.png",
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            raw = resp.read()
+            if raw[:8] == b"\x89PNG\r\n\x1a\n":
+                assets["thm_badge"] = "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
+    except Exception:
+        pass
+
+    sans = "-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',sans-serif"
+    mono = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace"
+
+    thm_el = ""
+    if "thm_badge" in assets:
+        uri = assets["thm_badge"]
+        thm_el = (
+            f'<a href="https://tryhackme.com/p/COMMANDER" target="_blank">'
+            f'<image href="{uri}" x="275" y="94" width="330" height="88" preserveAspectRatio="xMidYMid meet"/>'
+            f'</a>'
+        )
+
+    badges = [
+        ("streak90", "https://tryhackme.com/COMMANDER/badges/90-day-streak?utm_campaign=social_share&amp;utm_medium=social&amp;utm_content=badge&amp;utm_source=copy&amp;sharerId=6725fe52cf0dbd27420aa137"),
+        ("netfund", "https://tryhackme.com/COMMANDER/badges/network-fundamentals?utm_campaign=social_share&amp;utm_medium=social&amp;utm_content=badge&amp;utm_source=copy&amp;sharerId=6725fe52cf0dbd27420aa137"),
+        ("diamond", "https://tryhackme.com/COMMANDER/badges/diamond-league?utm_campaign=social_share&amp;utm_medium=social&amp;utm_content=badge&amp;utm_source=copy&amp;sharerId=6725fe52cf0dbd27420aa137"),
+        ("sqlslayer", "https://tryhackme.com/COMMANDER/badges/sql-slayer?utm_campaign=social_share&amp;utm_medium=social&amp;utm_content=badge&amp;utm_source=copy&amp;sharerId=6725fe52cf0dbd27420aa137"),
+    ]
+    badge_els = []
+    for idx, (key, badge_url) in enumerate(badges):
+        if key not in assets:
+            continue
+        bx = 234 + idx * 112
+        uri = assets[key]
+        badge_els.append(
+            f'<a href="{badge_url}" target="_blank">'
+            f'<image href="{uri}" x="{bx}" y="200" width="76" height="76" preserveAspectRatio="xMidYMid meet"/>'
+            f'</a>'
+        )
+
+    skills = [
+        "linux", "tryhackme", "burpsuite", "rust", "python",
+        "typescript", "javascript", "bash", "html5", "css3", "git",
+        "docker", "vscode", "pytorch", "jupyter", "fastapi",
+        "flask", "react", "tailwindcss", "firebase", "flutter", "figma",
+    ]
+    skill_els = []
+    cols = 11
+    for idx, key in enumerate(skills):
+        if key not in assets:
+            continue
+        row, col = divmod(idx, cols)
+        px = 128 + col * 58
+        py = 346 + row * 56
+        uri = assets[key]
+        skill_els.append(
+            f'<rect x="{px}" y="{py}" width="44" height="44" rx="10" fill="#0d1326" fill-opacity="0.78" '
+            f'stroke="#ffd36b" stroke-opacity="0.20" stroke-width="1"/>'
+            f'<image href="{uri}" x="{px + 8}" y="{py + 8}" width="28" height="28" preserveAspectRatio="xMidYMid meet"/>'
+        )
+
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+        f'width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="TryHackMe COMMANDER Badges and Skills &amp; Tools">'
+        f'<style>.tw{{animation:tw 3s ease-in-out infinite}}@keyframes tw{{50%{{opacity:.1}}}}'
+        f'@media (prefers-reduced-motion: reduce){{*{{animation:none!important}}}}</style>'
+        f'<defs>'
+        f'<linearGradient id="space" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0" stop-color="#0b1026"/><stop offset="1" stop-color="#05070f"/></linearGradient>'
+        f'<clipPath id="sky"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
+        f'</defs>'
+        f'<rect x="0" y="0" width="{W}" height="{H}" rx="18" fill="url(#space)"/>'
+        f'<g clip-path="url(#sky)">{_twinkle_stars(W, H, 42, seed=77)}</g>'
+        f'<text x="36" y="42" font-family="{mono}" font-size="12" font-weight="700" letter-spacing=".18em" fill="#ffd36b">SOLAR SYSTEM // OPERATOR LOADOUT</text>'
+        f'<text x="36" y="72" font-family="{sans}" font-size="22" font-weight="800" letter-spacing="-.02em" fill="#e6edf3">TryHackMe &amp; Arsenal</text>'
+        f'{thm_el}'
+        f'{"".join(badge_els)}'
+        f'<line x1="36" y1="298" x2="844" y2="298" stroke="#ffd36b" stroke-opacity="0.16" stroke-width="1"/>'
+        f'<text x="440" y="328" text-anchor="middle" font-family="{mono}" font-size="12" font-weight="700" letter-spacing=".18em" fill="#ffd36b">SKILLS &amp; TOOLS</text>'
+        f'{"".join(skill_els)}'
+        f'</svg>'
+    )
+
+
 def generate_solar_card(repo: dict[str, Any], idx: int, lang_colors: dict[str, str]) -> str:
     """Generate a MOON 0{idx} pinned project card matching solar-card.svg."""
     W, H = 430, 204
@@ -1028,6 +1123,14 @@ def main() -> None:
         with open(city_path, "w", encoding="utf-8") as f:
             f.write(city_svg)
         print(f"    Wrote {city_path} ({len(city_svg)} bytes)")
+
+    # 5. Solar Loadout (TryHackMe badges & Skills)
+    print("[*] Generating Solar Loadout SVG...")
+    loadout_svg = generate_solar_loadout()
+    loadout_path = os.path.join(ASSETS, "solar-loadout.svg")
+    with open(loadout_path, "w", encoding="utf-8") as f:
+        f.write(loadout_svg)
+    print(f"    Wrote {loadout_path} ({len(loadout_svg)} bytes)")
 
     print("\n[✓] Done! All Solar System SVGs generated with live data.")
 
