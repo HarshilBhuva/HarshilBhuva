@@ -791,39 +791,46 @@ def _twinkle_stars(w: int, h_px: int, count: int = 36, seed: int = 99) -> str:
 
 def generate_solar_about(data: dict[str, Any]) -> str:
     """Generate THE SUN profile card matching solar-about.svg."""
-    W, H = 880, 230
+    W, H = 880, 256
     name = data.get("name") or data["login"]
-    bio = (data.get("bio") or "").strip()
-    if not bio:
-        role = os.environ.get("PROFILE_ROLE", "Security Engineer")
-        recent = data.get("recent_repo")
-        if recent:
-            bio = f"{role}. Working on {recent['name']} right now."
-        else:
-            bio = f"{role}."
-    if len(bio) > 68:
-        bio = bio[:65].rstrip() + "..."
+    real_name = os.environ.get("PROFILE_NAME", "Harshil Bhuva")
+    role = os.environ.get("PROFILE_ROLE", "Security Engineer · Penetration Testing, Red Teamer")
+    focus = os.environ.get("PROFILE_FOCUS", "Network Security · AI-ML · Detection Engineering")
+    mantra = os.environ.get("PROFILE_MANTRA", "Build to break · break to defend · repeat 🛡️")
 
     stats_line = (
         f"{data['followers']} followers  ·  "
         f"{data['public_repos']} repositories  ·  "
         f"★ {data['total_stars']} stars"
     )
-    aria_label = f"About {name}: {bio}"
+    aria_label = f"About {name} ({real_name}): {role}"
 
     avatar_uri = data.get("avatar_data_uri", "")
     if avatar_uri:
         avatar_el = (
             f'<image href="{avatar_uri}" xlink:href="{avatar_uri}" '
-            f'x="720" y="61" width="124" height="124" preserveAspectRatio="xMidYMid slice" clip-path="url(#av-solar)"/>'
+            f'x="720" y="66" width="124" height="124" preserveAspectRatio="xMidYMid slice" clip-path="url(#av-solar)"/>'
         )
     else:
         initials = h((data.get("login", "HB")[:2]).upper())
         avatar_el = (
-            f'<circle cx="782" cy="123" r="62" fill="#0d1326"/>'
-            f'<text x="782" y="132" text-anchor="middle" fill="#ffd36b" '
+            f'<circle cx="782" cy="128" r="62" fill="#0d1326"/>'
+            f'<text x="782" y="137" text-anchor="middle" fill="#ffd36b" '
             f'font-family="ui-monospace,SFMono-Regular,monospace" font-size="30" font-weight="700">{initials}</text>'
         )
+
+    sans = "-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',sans-serif"
+    mono = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace"
+    name_el = (
+        f'<text x="36" y="90" font-family="{sans}" font-size="30" font-weight="800" letter-spacing="-.02em" fill="#e6edf3">'
+        f'{h(name)}'
+        + (
+            f'<tspan font-size="16" font-weight="500" letter-spacing="0" fill="#9aa7c7">  ·  {h(real_name)}</tspan>'
+            if real_name and real_name.lower() != name.lower()
+            else ""
+        )
+        + '</text>'
+    )
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
@@ -834,16 +841,18 @@ def generate_solar_about(data: dict[str, Any]) -> str:
         f'<linearGradient id="space" x1="0" y1="0" x2="1" y2="1">'
         f'<stop offset="0" stop-color="#0b1026"/><stop offset="1" stop-color="#05070f"/></linearGradient>'
         f'<clipPath id="sky"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
-        f'<clipPath id="av-solar"><circle cx="782" cy="123" r="62"/></clipPath>'
+        f'<clipPath id="av-solar"><circle cx="782" cy="128" r="62"/></clipPath>'
         f'</defs>'
         f'<rect x="0" y="0" width="{W}" height="{H}" rx="18" fill="url(#space)"/>'
         f'<g clip-path="url(#sky)">{_twinkle_stars(W, H, 36, seed=99)}</g>'
-        f'<text x="36" y="52" font-family="ui-monospace,SFMono-Regular,\'SF Mono\',Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing=".18em" fill="#ffd36b">THE SUN</text>'
-        f'<text x="36" y="104" font-family="-apple-system,BlinkMacSystemFont,\'Segoe UI\',\'Helvetica Neue\',sans-serif" font-size="30" font-weight="800" letter-spacing="-.02em" fill="#e6edf3">{h(name)}</text>'
+        f'<text x="36" y="46" font-family="{mono}" font-size="12" font-weight="700" letter-spacing=".18em" fill="#ffd36b">THE SUN</text>'
+        f'{name_el}'
         f'{avatar_el}'
-        f'<circle cx="782" cy="123" r="64" fill="none" stroke="#ffd36b" stroke-width="4"/>'
-        f'<text x="36" y="140" font-family="-apple-system,BlinkMacSystemFont,\'Segoe UI\',\'Helvetica Neue\',sans-serif" font-size="17" fill="#e6edf3" fill-opacity=".86">{h(bio)}</text>'
-        f'<text x="36" y="190" font-family="ui-monospace,SFMono-Regular,\'SF Mono\',Menlo,Consolas,monospace" font-size="13" fill="#9aa7c7">{h(stats_line)}</text>'
+        f'<circle cx="782" cy="128" r="64" fill="none" stroke="#ffd36b" stroke-width="4"/>'
+        f'<text x="36" y="124" font-family="{sans}" font-size="16" font-weight="600" fill="#e6edf3" fill-opacity=".90">{h(role)}</text>'
+        f'<text x="36" y="152" font-family="{sans}" font-size="14" fill="#9aa7c7">{h(focus)}</text>'
+        f'<text x="36" y="180" font-family="{sans}" font-size="14" font-style="italic" fill="#e6edf3" fill-opacity=".75">{h(mantra)}</text>'
+        f'<text x="36" y="222" font-family="{mono}" font-size="13" fill="#9aa7c7">{h(stats_line)}</text>'
         f'</svg>'
     )
 

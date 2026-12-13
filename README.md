@@ -20,17 +20,6 @@
   <img src="assets/contribution-city.svg" alt="Harshil Bhuva's 3D contribution city in Solar System theme" width="100%"/>
 </p>
 
-```typescript
-const commander: Operator = {
-  name:    "Harshil Bhuva",
-  role:    "Security Engineer · Penetration Testing , Red Teamer",
-  focus:   ["Network Security , AI-ML , Detection Engineering"],
-  mantra:  "Build to break · break to defend · repeat 🛡️",
-};
-```
-
-</div>
-
 <p align="center">
   <a href="https://tryhackme.com/p/COMMANDER" target="_blank">
     <img src="https://tryhackme-badges.s3.amazonaws.com/COMMANDER.png?cachE=2026-03-28" alt="TryHackMe Badge" />
