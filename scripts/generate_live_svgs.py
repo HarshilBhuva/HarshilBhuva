@@ -879,8 +879,128 @@ def _load_loadout_assets() -> dict[str, str]:
     return assets
 
 
+def _fetch_thm_skills_matrix() -> list[tuple[str, str, float]]:
+    """Fetch TryHackMe skills matrix if reachable, falling back to measured profile values."""
+    defaults = [
+        ("Security", "Operations", 0.58),
+        ("Incident", "Response", 0.19),
+        ("Malware", "Analysis", 0.38),
+        ("Penetration", "Testing", 0.50),
+        ("Exploitation", "", 0.48),
+        ("Red", "Teaming", 0.52),
+    ]
+    try:
+        req = urllib.request.Request(
+            "https://tryhackme.com/api/v2/public-profile/skills-matrix?username=COMMANDER",
+            headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+            data = payload.get("data") if isinstance(payload, dict) else None
+            if isinstance(data, dict):
+                key_map = [
+                    ("Security", "Operations", "securityOperations"),
+                    ("Incident", "Response", "incidentResponse"),
+                    ("Malware", "Analysis", "malwareAnalysis"),
+                    ("Penetration", "Testing", "penetrationTesting"),
+                    ("Exploitation", "", "exploitation"),
+                    ("Red", "Teaming", "redTeaming"),
+                ]
+                updated = []
+                for l1, l2, k in key_map:
+                    val = float(data.get(k, 0))
+                    if val > 1.0:
+                        val = min(1.0, val / 100.0)
+                    updated.append((l1, l2, max(0.08, val)))
+                if any(v > 0.1 for _, _, v in updated):
+                    return updated
+    except Exception:
+        pass
+    return defaults
+
+
+def _render_skills_matrix(cx: float, cy: float, r: float, mono: str) -> str:
+    """Render TryHackMe 6-axis Skills Matrix radar chart in Solar System theme."""
+    axes = _fetch_thm_skills_matrix()
+    parts = [
+        f'<text x="{cx:.0f}" y="42" text-anchor="middle" font-family="{mono}" '
+        f'font-size="11" font-weight="700" letter-spacing=".16em" fill="#ffd36b">SKILLS MATRIX</text>'
+    ]
+    for scale, op in [(1.0, "0.28"), (0.5, "0.14")]:
+        pts = []
+        for idx in range(6):
+            ang = math.radians(-90 + idx * 60)
+            pts.append(f"{cx + r * scale * math.cos(ang):.1f},{cy + r * scale * math.sin(ang):.1f}")
+        parts.append(f'<polygon points="{" ".join(pts)}" fill="none" stroke="#9aa7c7" stroke-opacity="{op}" stroke-width="1"/>')
+
+    for idx in range(6):
+        ang = math.radians(-90 + idx * 60)
+        x2 = cx + r * math.cos(ang)
+        y2 = cy + r * math.sin(ang)
+        parts.append(
+            f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
+            f'stroke="#9aa7c7" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="3 3"/>'
+        )
+
+    data_pts = []
+    dots = []
+    for idx, (l1, l2, ratio) in enumerate(axes):
+        ang = math.radians(-90 + idx * 60)
+        px = cx + r * ratio * math.cos(ang)
+        py = cy + r * ratio * math.sin(ang)
+        data_pts.append(f"{px:.1f},{py:.1f}")
+        dots.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3" fill="#ffd36b"/>')
+
+        lr = r + 18
+        lx = cx + lr * math.cos(ang)
+        ly = cy + lr * math.sin(ang)
+        anchor = "middle"
+        if math.cos(ang) > 0.2:
+            anchor = "start"
+        elif math.cos(ang) < -0.2:
+            anchor = "end"
+        if l2:
+            parts.append(
+                f'<text x="{lx:.1f}" y="{ly - 4:.1f}" text-anchor="{anchor}" font-family="{mono}" '
+                f'font-size="9.5" fill="#9aa7c7">{h(l1)}<tspan x="{lx:.1f}" dy="11">{h(l2)}</tspan></text>'
+            )
+        else:
+            parts.append(
+                f'<text x="{lx:.1f}" y="{ly + 3:.1f}" text-anchor="{anchor}" font-family="{mono}" '
+                f'font-size="9.5" fill="#9aa7c7">{h(l1)}</text>'
+            )
+
+    parts.append(
+        f'<polygon points="{" ".join(data_pts)}" fill="#79c0ff" fill-opacity="0.24" '
+        f'stroke="#ffd36b" stroke-width="2" stroke-linejoin="round"/>'
+    )
+    parts.extend(dots)
+    return "".join(parts)
+
+
+def generate_solar_button(label: str, icon_svg: str, seed: int = 201) -> str:
+    """Generate a Solar-themed pill button SVG for profile/email links."""
+    W, H = 210, 44
+    sans = "-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',sans-serif"
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+        f'width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{h(label)}">'
+        f'<defs>'
+        f'<linearGradient id="space" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0" stop-color="#0b1026"/><stop offset="1" stop-color="#05070f"/></linearGradient>'
+        f'<clipPath id="sky"><rect width="{W}" height="{H}" rx="12"/></clipPath>'
+        f'</defs>'
+        f'<rect x="0" y="0" width="{W}" height="{H}" rx="12" fill="url(#space)"/>'
+        f'<g clip-path="url(#sky)">{_twinkle_stars(W, H, 8, seed=seed)}</g>'
+        f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="#ffd36b" stroke-opacity="0.32" stroke-width="1"/>'
+        f'{icon_svg}'
+        f'<text x="116" y="27" text-anchor="middle" font-family="{sans}" font-size="13.5" font-weight="700" fill="#e6edf3">{h(label)}</text>'
+        f'</svg>'
+    )
+
+
 def generate_solar_loadout() -> str:
-    """Generate unified Solar-themed TryHackMe badges and Skills & Tools SVG."""
+    """Generate unified Solar-themed TryHackMe badges, Skills Matrix, and Skills & Tools SVG."""
     W, H = 880, 600
     assets = _load_loadout_assets()
     sans = "-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',sans-serif"
@@ -891,7 +1011,7 @@ def generate_solar_loadout() -> str:
         uri = assets["thm_badge"]
         thm_el = (
             f'<a href="https://tryhackme.com/p/COMMANDER" target="_blank">'
-            f'<image href="{uri}" x="275" y="94" width="330" height="88" preserveAspectRatio="xMidYMid meet"/>'
+            f'<image href="{uri}" x="108" y="92" width="330" height="88" preserveAspectRatio="xMidYMid meet"/>'
             f'</a>'
         )
 
@@ -900,18 +1020,21 @@ def generate_solar_loadout() -> str:
         ("netfund", "https://tryhackme.com/COMMANDER/badges/network-fundamentals?utm_campaign=social_share&amp;utm_medium=social&amp;utm_content=badge&amp;utm_source=copy&amp;sharerId=6725fe52cf0dbd27420aa137"),
         ("diamond", "https://tryhackme.com/COMMANDER/badges/diamond-league?utm_campaign=social_share&amp;utm_medium=social&amp;utm_content=badge&amp;utm_source=copy&amp;sharerId=6725fe52cf0dbd27420aa137"),
         ("sqlslayer", "https://tryhackme.com/COMMANDER/badges/sql-slayer?utm_campaign=social_share&amp;utm_medium=social&amp;utm_content=badge&amp;utm_source=copy&amp;sharerId=6725fe52cf0dbd27420aa137"),
+        ("owasp10", "https://tryhackme.com/COMMANDER/badges/owasp-10?utm_campaign=social_share&amp;utm_medium=social&amp;utm_content=badge&amp;utm_source=copy&amp;share_date=2026-12-13&amp;sharerId=6725fe52cf0dbd27420aa137"),
     ]
     badge_els = []
     for idx, (key, badge_url) in enumerate(badges):
         if key not in assets:
             continue
-        bx = 234 + idx * 112
+        bx = 59 + idx * 88
         uri = assets[key]
         badge_els.append(
             f'<a href="{badge_url}" target="_blank">'
-            f'<image href="{uri}" x="{bx}" y="200" width="76" height="76" preserveAspectRatio="xMidYMid meet"/>'
+            f'<image href="{uri}" x="{bx}" y="198" width="68" height="68" preserveAspectRatio="xMidYMid meet"/>'
             f'</a>'
         )
+
+    matrix_el = _render_skills_matrix(692.0, 166.0, 72.0, mono)
 
     categories = [
         ("CYBERSECURITY", [
@@ -964,6 +1087,7 @@ def generate_solar_loadout() -> str:
         f'<text x="36" y="72" font-family="{sans}" font-size="22" font-weight="800" letter-spacing="-.02em" fill="#e6edf3">TryHackMe &amp; Arsenal</text>'
         f'{thm_el}'
         f'{"".join(badge_els)}'
+        f'{matrix_el}'
         f'<line x1="36" y1="298" x2="844" y2="298" stroke="#ffd36b" stroke-opacity="0.16" stroke-width="1"/>'
         f'<text x="440" y="328" text-anchor="middle" font-family="{mono}" font-size="12" font-weight="700" letter-spacing=".18em" fill="#ffd36b">SKILLS &amp; TOOLS</text>'
         f'{"".join(skill_els)}'
@@ -1276,6 +1400,20 @@ def main() -> None:
     with open(profile_path, "w", encoding="utf-8") as f:
         f.write(profile_svg)
     print(f"    Wrote {profile_path} ({len(profile_svg)} bytes)")
+
+    # 7. Solar-themed Profile & Email Buttons
+    loadout_assets = _load_loadout_assets()
+    btn_specs = [
+        ("btn-linkedin.svg", "LinkedIn", f'<image href="{loadout_assets.get("linkedin", "")}" x="24" y="11" width="22" height="22"/>', 201),
+        ("btn-tryhackme.svg", "TryHackMe", f'<image href="{loadout_assets.get("tryhackme", "")}" x="24" y="11" width="22" height="22"/>', 202),
+        ("btn-email.svg", "Email Me", '<rect x="24" y="14" width="22" height="16" rx="3" fill="none" stroke="#ffd36b" stroke-width="1.8"/><path d="M25 16l10 7 10-7" fill="none" stroke="#ffd36b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>', 203),
+    ]
+    for b_file, b_label, b_icon, b_seed in btn_specs:
+        b_svg = generate_solar_button(b_label, b_icon, b_seed)
+        b_path = os.path.join(ASSETS, b_file)
+        with open(b_path, "w", encoding="utf-8") as f:
+            f.write(b_svg)
+        print(f"    Wrote {b_path} ({len(b_svg)} bytes)")
 
     print("\n[✓] Done! All Solar System SVGs generated with live data.")
 
