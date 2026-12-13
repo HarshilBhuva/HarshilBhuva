@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="176" viewBox="0 0 1200 176" role="img" aria-label="Cyber Ops Loadout Status Banner - TryHackMe COMMANDER and OWASP Juice Shop">
+  <defs>
+    <linearGradient id="ops-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07090f"/>
+      <stop offset="55%" stop-color="#0a1020"/>
+      <stop offset="100%" stop-color="#0d1326"/>
+    </linearGradient>
+
+    <linearGradient id="ops-border" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00aaff" stop-opacity="0.6"/>
+      <stop offset="50%" stop-color="#1f6feb" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#2ea8e8" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <linearGradient id="tile-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0c152b"/>
+      <stop offset="100%" stop-color="#080e1d"/>
+    </linearGradient>
+
+    <pattern id="ops-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#163a5f" stroke-width="0.5" opacity="0.25"/>
+    </pattern>
+
+    <clipPath id="ops-clip">
+      <rect x="2" y="2" width="1196" height="172" rx="12"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#ops-clip)">
+    <rect x="2" y="2" width="1196" height="172" rx="12" fill="url(#ops-bg)"/>
+    <rect x="2" y="2" width="1196" height="172" fill="url(#ops-grid)"/>
+  </g>
+
+  <rect x="2" y="2" width="1196" height="172" rx="12" fill="none" stroke="url(#ops-border)" stroke-width="1.5"/>
+
+  <!-- Top Header Strip -->
+  <g font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">
+    <text x="28" y="26" fill="#00aaff" letter-spacing="1.4" font-weight="700">// TACTICAL LOADOUT &amp; ACTIVE CLEARANCES</text>
+    <text x="1172" y="26" text-anchor="end" fill="#7d95b6" letter-spacing="1">SECTOR: WEB_APP_PENTEST</text>
+    <line x1="28" y1="36" x2="1172" y2="36" stroke="#1f6feb" stroke-width="1" opacity="0.4"/>
+  </g>
+
+  <!-- Card 1: TryHackMe Standing -->
+  <g transform="translate(28, 50)">
+    <rect x="0" y="0" width="272" height="104" rx="9" fill="url(#tile-bg)" stroke="#1f6feb" stroke-width="1.2"/>
+    <rect x="0" y="10" width="4" height="84" rx="2" fill="#00aaff"/>
+    <!-- Diamond Emblem -->
+    <polygon points="32,20 42,30 32,40 22,30" fill="none" stroke="#00aaff" stroke-width="1.6"/>
+    <polygon points="32,24 38,30 32,36 26,30" fill="#2ea8e8"/>
+    <text x="52" y="34" font-family="'JetBrains Mono', 'Fira Code', Consolas, monospace" font-size="11" fill="#79c0ff" letter-spacing="1">TRYHACKME PROFILE</text>
+    <text x="20" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#f0f6fc">COMMANDER</text>
+    <text x="20" y="86" font-family="'JetBrains Mono', 'Fira Code', Consolas, monospace" font-size="11.5" fill="#9fb6d1">Diamond League · 90d Streak</text>
+  </g>
+
+  <!-- Card 2: Active Target -->
+  <g transform="translate(318, 50)">
+    <rect x="0" y="0" width="272" height="104" rx="9" fill="url(#tile-bg)" stroke="#1f6feb" stroke-width="1.2"/>
+    <rect x="0" y="10" width="4" height="84" rx="2" fill="#2ea8e8"/>
+    <!-- Crosshair Emblem -->
+    <circle cx="32" cy="30" r="8.5" fill="none" stroke="#2ea8e8" stroke-width="1.5"/>
+    <circle cx="32" cy="30" r="2.5" fill="#00aaff"/>
+    <line x1="20" y1="30" x2="44" y2="30" stroke="#2ea8e8" stroke-width="1.2"/>
+    <line x1="32" y1="18" x2="32" y2="42" stroke="#2ea8e8" stroke-width="1.2"/>
+    <text x="52" y="34" font-family="'JetBrains Mono', 'Fira Code', Consolas, monospace" font-size="11" fill="#79c0ff" letter-spacing="1">PRIMARY RANGE</text>
+    <text x="20" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#f0f6fc">OWASP Juice Shop</text>
+    <text x="20" y="86" font-family="'JetBrains Mono', 'Fira Code', Consolas, monospace" font-size="11.5" fill="#9fb6d1">SQLi · Auth · XSS · Logic</text>
+  </g>
+
+  <!-- Card 3: Core Tooling -->
+  <g transform="translate(608, 50)">
+    <rect x="0" y="0" width="272" height="104" rx="9" fill="url(#tile-bg)" stroke="#1f6feb" stroke-width="1.2"/>
+    <rect x="0" y="10" width="4" height="84" rx="2" fill="#1f6feb"/>
+    <!-- Terminal Prompt Emblem -->
+    <rect x="21" y="21" width="22" height="18" rx="3" fill="none" stroke="#2ea8e8" stroke-width="1.5"/>
+    <path d="M 26 27 L 31 30 L 26 33" fill="none" stroke="#00aaff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="33" y1="33" x2="39" y2="33" stroke="#00aaff" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="52" y="34" font-family="'JetBrains Mono', 'Fira Code', Consolas, monospace" font-size="11" fill="#79c0ff" letter-spacing="1">CORE ARSENAL</text>
+    <text x="20" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#f0f6fc">Burp Suite + Flask</text>
+    <text x="20" y="86" font-family="'JetBrains Mono', 'Fira Code', Consolas, monospace" font-size="11.5" fill="#9fb6d1">Intercept · Inspect · Automate</text>
+  </g>
+
+  <!-- Card 4: Verified Clearances -->
+  <g transform="translate(898, 50)">
+    <rect x="0" y="0" width="274" height="104" rx="9" fill="url(#tile-bg)" stroke="#1f6feb" stroke-width="1.2"/>
+    <rect x="0" y="10" width="4" height="84" rx="2" fill="#3fb950"/>
+    <!-- Shield Emblem -->
+    <path d="M 32 20 L 41 24 L 41 31 C 41 36.5 37 40 32 42 C 27 40 23 36.5 23 31 L 23 24 Z" fill="none" stroke="#3fb950" stroke-width="1.5"/>
+    <path d="M 28.5 31 L 31 33.5 L 36 28" fill="none" stroke="#7ee787" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="52" y="34" font-family="'JetBrains Mono', 'Fira Code', Consolas, monospace" font-size="11" fill="#7ee787" letter-spacing="1">EARNED BADGES</text>
+    <text x="20" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#f0f6fc">SQL Slayer &amp; Net</text>
+    <text x="20" y="86" font-family="'JetBrains Mono', 'Fira Code', Consolas, monospace" font-size="11.5" fill="#9fb6d1">Network Stacks · Injection</text>
+  </g>
+</svg>

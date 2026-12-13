@@ -1,0 +1,49 @@
+name: Update Profile SVGs (Daily)
+
+on:
+  # Auto-update on push to main or profile branch
+  push:
+    branches:
+      - main
+      - upgrade-profile-readme
+  # Manual trigger
+  workflow_dispatch:
+  # Daily schedule (00:00 UTC) to pull live GitHub data
+  schedule:
+    - cron: "0 0 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate live SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USER: HarshilBhuva
+        run: python scripts/generate_live_svgs.py
+
+      - name: Commit and push updated SVGs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets/solar-orbits.svg assets/solar-about.svg assets/solar-card-*.svg assets/solar-loadout.svg assets/solar-profile.svg
+          if [ -f assets/contribution-city.svg ]; then
+            git add assets/contribution-city.svg
+          fi
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: daily auto-update solar system SVGs [skip ci]"
+            git push
+          fi

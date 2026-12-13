@@ -1,47 +1,171 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="280" viewBox="0 0 1000 280" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="Harshil Bhuva - COMMANDER Cybersecurity Terminal Banner">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#07090f"/>
-      <stop offset="0.6" stop-color="#0a0e1a"/>
-      <stop offset="1" stop-color="#0d1326"/>
+    <linearGradient id="hero-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07090f"/>
+      <stop offset="55%" stop-color="#0a1020"/>
+      <stop offset="100%" stop-color="#0d1326"/>
     </linearGradient>
-    <pattern id="hex" width="56" height="64" patternUnits="userSpaceOnUse" patternTransform="translate(0 0)">
-      <path d="M28 0 L56 16 L56 48 L28 64 L0 48 L0 16 Z" fill="none" stroke="#163a5f" stroke-width="0.6" opacity="0.35"/>
-    </pattern>
-    <radialGradient id="glow" cx="50%" cy="45%" r="60%">
-      <stop offset="0" stop-color="#0af" stop-opacity="0.14"/>
-      <stop offset="1" stop-color="#0af" stop-opacity="0"/>
+
+    <linearGradient id="border-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00aaff" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#1f6feb" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#2ea8e8" stop-opacity="0.7"/>
+    </linearGradient>
+
+    <linearGradient id="accent-bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00aaff"/>
+      <stop offset="100%" stop-color="#1f6feb"/>
+    </linearGradient>
+
+    <linearGradient id="term-header" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0e172e"/>
+      <stop offset="100%" stop-color="#0b1224"/>
+    </linearGradient>
+
+    <radialGradient id="glow-left" cx="24%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#00aaff" stop-opacity="0.16"/>
+      <stop offset="60%" stop-color="#1f6feb" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#07090f" stop-opacity="0"/>
     </radialGradient>
+
+    <radialGradient id="glow-right" cx="80%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#2ea8e8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#07090f" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="cyber-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#163a5f" stroke-width="0.6" opacity="0.28"/>
+      <circle cx="0" cy="0" r="1" fill="#2ea8e8" opacity="0.28"/>
+    </pattern>
+
+    <pattern id="hex-net" width="56" height="64" patternUnits="userSpaceOnUse">
+      <path d="M28 0 L56 16 L56 48 L28 64 L0 48 L0 16 Z" fill="none" stroke="#1f6feb" stroke-width="0.6" opacity="0.18"/>
+    </pattern>
+
+    <clipPath id="card-clip">
+      <rect x="2" y="2" width="1196" height="316" rx="14"/>
+    </clipPath>
   </defs>
-  <rect width="1000" height="280" fill="url(#bg)"/>
-  <rect width="1000" height="280" fill="url(#hex)"/>
-  <rect width="1000" height="280" fill="url(#glow)"/>
-  <!-- scanline texture -->
-  <g opacity="0.05" stroke="#0af">
-    <line x1="0" y1="20" x2="1000" y2="20"/><line x1="0" y1="60" x2="1000" y2="60"/>
-    <line x1="0" y1="100" x2="1000" y2="100"/><line x1="0" y1="140" x2="1000" y2="140"/>
-    <line x1="0" y1="180" x2="1000" y2="180"/><line x1="0" y1="220" x2="1000" y2="220"/>
-    <line x1="0" y1="260" x2="1000" y2="260"/>
+
+  <!-- Main Card Frame -->
+  <g clip-path="url(#card-clip)">
+    <rect x="2" y="2" width="1196" height="316" rx="14" fill="url(#hero-bg)"/>
+    <rect x="2" y="2" width="1196" height="316" fill="url(#cyber-grid)"/>
+    <rect x="580" y="2" width="618" height="316" fill="url(#hex-net)"/>
+    <rect x="2" y="2" width="1196" height="316" fill="url(#glow-left)"/>
+    <rect x="2" y="2" width="1196" height="316" fill="url(#glow-right)"/>
+
+    <!-- Subtle Horizontal Scanlines -->
+    <g stroke="#00aaff" stroke-width="1" opacity="0.04">
+      <line x1="0" y1="36" x2="1200" y2="36"/>
+      <line x1="0" y1="76" x2="1200" y2="76"/>
+      <line x1="0" y1="116" x2="1200" y2="116"/>
+      <line x1="0" y1="156" x2="1200" y2="156"/>
+      <line x1="0" y1="196" x2="1200" y2="196"/>
+      <line x1="0" y1="236" x2="1200" y2="236"/>
+      <line x1="0" y1="276" x2="1200" y2="276"/>
+    </g>
+
+    <!-- Background Radar Telemetry Arcs (Right-Center Accent) -->
+    <g transform="translate(650, 160)" opacity="0.22">
+      <circle cx="0" cy="0" r="110" fill="none" stroke="#1f6feb" stroke-width="1" stroke-dasharray="6 6"/>
+      <circle cx="0" cy="0" r="78" fill="none" stroke="#2ea8e8" stroke-width="0.9" stroke-dasharray="14 8"/>
+      <circle cx="0" cy="0" r="44" fill="none" stroke="#00aaff" stroke-width="0.8"/>
+      <line x1="-124" y1="0" x2="124" y2="0" stroke="#1f6feb" stroke-width="0.6"/>
+      <line x1="0" y1="-124" x2="0" y2="124" stroke="#1f6feb" stroke-width="0.6"/>
+    </g>
+
+    <!-- Subtle Circuit Traces Connecting Identity to Terminal -->
+    <g fill="none" stroke="#2ea8e8" stroke-width="1.2" opacity="0.32">
+      <path d="M 555 96 L 620 96 L 642 118 L 694 118"/>
+      <path d="M 555 224 L 614 224 L 636 202 L 694 202"/>
+      <circle cx="555" cy="96" r="2.5" fill="#00aaff"/>
+      <circle cx="555" cy="224" r="2.5" fill="#00aaff"/>
+    </g>
   </g>
-  <!-- corner ticks -->
-  <g stroke="#0af" stroke-width="2" opacity="0.5">
-    <path d="M16 40 L16 16 L40 16" fill="none"/>
-    <path d="M984 40 L984 16 L960 16" fill="none"/>
-    <path d="M16 240 L16 264 L40 264" fill="none"/>
-    <path d="M984 240 L984 264 L960 264" fill="none"/>
+
+  <!-- Outer Crisp Border (Safe for Both GitHub Light and Dark Themes) -->
+  <rect x="2" y="2" width="1196" height="316" rx="14" fill="none" stroke="url(#border-grad)" stroke-width="1.5"/>
+
+  <!-- HUD Corner Brackets -->
+  <g stroke="#00aaff" stroke-width="2" fill="none" opacity="0.72">
+    <path d="M 18 42 L 18 18 L 42 18"/>
+    <path d="M 1182 42 L 1182 18 L 1158 18"/>
+    <path d="M 18 278 L 18 302 L 42 302"/>
+    <path d="M 1182 278 L 1182 302 L 1158 302"/>
   </g>
-  <!-- terminal card -->
+
+  <!-- Top Telemetry Header Bar -->
+  <g font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5">
+    <rect x="46" y="34" width="236" height="24" rx="12" fill="#0d1b33" stroke="#1f6feb" stroke-width="1"/>
+    <circle cx="62" cy="46" r="4" fill="#2ea8e8"/>
+    <text x="74" y="50" fill="#79c0ff" letter-spacing="1.1">CALL SIGN // COMMANDER</text>
+
+    <rect x="294" y="34" width="174" height="24" rx="12" fill="#0b1a2e" stroke="#238636" stroke-width="1" stroke-opacity="0.8"/>
+    <circle cx="310" cy="46" r="3.5" fill="#3fb950"/>
+    <text x="322" y="50" fill="#7ee787" letter-spacing="0.9">OPS: OPERATIONAL</text>
+  </g>
+
+  <!-- Left Identity & Mission Block -->
   <g>
-    <rect x="300" y="70" width="400" height="140" rx="10" fill="#0a0e1a" stroke="#1f6feb" stroke-width="1.5" opacity="0.95"/>
-    <circle cx="324" cy="92" r="5" fill="#ff5f56"/>
-    <circle cx="342" cy="92" r="5" fill="#ffbd2e"/>
-    <circle cx="360" cy="92" r="5" fill="#27c93f"/>
-    <line x1="300" y1="104" x2="700" y2="104" stroke="#1f6feb" stroke-width="1" opacity="0.5"/>
-    <text x="324" y="132" font-family="Consolas, monospace" font-size="17" fill="#0af">&gt; whoami</text>
-    <text x="432" y="132" font-family="Consolas, monospace" font-size="17" fill="#e6edf3">Harshil Bhuva</text>
-    <text x="324" y="160" font-family="Consolas, monospace" font-size="17" fill="#0af">&gt; mission</text>
-    <text x="452" y="160" font-family="Consolas, monospace" font-size="17" fill="#e6edf3">break &amp; defend</text>
-    <text x="324" y="188" font-family="Consolas, monospace" font-size="17" fill="#0af">&gt; </text>
-    <rect x="352" y="178" width="10" height="14" fill="#2ea8e8"/>
+    <rect x="46" y="84" width="4" height="122" rx="2" fill="url(#accent-bar)"/>
+
+    <text x="64" y="122" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#f0f6fc" letter-spacing="-0.6">Harshil Bhuva</text>
+
+    <text x="66" y="156" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="500" fill="#9fb6d1">
+      Cybersecurity Enthusiast <tspan fill="#2ea8e8" dx="6" dy="0">|</tspan><tspan dx="6" dy="0">Aspiring Penetration Tester</tspan>
+    </text>
+
+    <text x="66" y="192" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="14.5" font-weight="600" fill="#00aaff" letter-spacing="1.6">
+      &gt; MISSION: BREAK THINGS. DEFEND SYSTEMS.
+    </text>
+  </g>
+
+  <!-- Bottom-Left Tactical Skill Chips -->
+  <g font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="500">
+    <rect x="46" y="238" width="144" height="28" rx="6" fill="#0c182e" stroke="#1f6feb" stroke-width="1"/>
+    <text x="118" y="256" text-anchor="middle" fill="#a5d6ff">OWASP Juice Shop</text>
+
+    <rect x="200" y="238" width="102" height="28" rx="6" fill="#0c182e" stroke="#1f6feb" stroke-width="1"/>
+    <text x="251" y="256" text-anchor="middle" fill="#a5d6ff">Burp Suite</text>
+
+    <rect x="312" y="238" width="96" height="28" rx="6" fill="#0c182e" stroke="#1f6feb" stroke-width="1"/>
+    <text x="360" y="256" text-anchor="middle" fill="#a5d6ff">SQLi / Web</text>
+
+    <rect x="418" y="238" width="132" height="28" rx="6" fill="#0c182e" stroke="#1f6feb" stroke-width="1"/>
+    <text x="484" y="256" text-anchor="middle" fill="#a5d6ff">Network Stacks</text>
+  </g>
+
+  <!-- Right Terminal Telemetry Window -->
+  <g>
+    <rect x="694" y="42" width="460" height="236" rx="10" fill="#060a14" stroke="#1f6feb" stroke-width="1.5"/>
+    <path d="M 694 52 Q 694 42 704 42 L 1144 42 Q 1154 42 1154 52 L 1154 74 L 694 74 Z" fill="url(#term-header)"/>
+    <line x1="694" y1="74" x2="1154" y2="74" stroke="#1f6feb" stroke-width="1" stroke-opacity="0.65"/>
+
+    <!-- Window Controls -->
+    <circle cx="716" cy="58" r="5" fill="#ff5f56"/>
+    <circle cx="734" cy="58" r="5" fill="#ffbd2e"/>
+    <circle cx="752" cy="58" r="5" fill="#27c93f"/>
+    <text x="924" y="62" text-anchor="middle" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" fill="#7d95b6">commander@tryhackme:~</text>
+
+    <!-- Terminal Lines -->
+    <g font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="13.5">
+      <text x="716" y="106" fill="#00aaff">$</text>
+      <text x="732" y="106" fill="#79c0ff">whoami</text>
+      <text x="716" y="128" fill="#e6edf3">Harshil Bhuva <tspan fill="#2ea8e8">[COMMANDER]</tspan></text>
+
+      <text x="716" y="160" fill="#00aaff">$</text>
+      <text x="732" y="160" fill="#79c0ff">thm --status</text>
+      <text x="716" y="182" fill="#e6edf3">90d Streak <tspan fill="#38bdf8">|</tspan> Diamond League <tspan fill="#38bdf8">|</tspan> SQL Slayer</text>
+
+      <text x="716" y="214" fill="#00aaff">$</text>
+      <text x="732" y="214" fill="#79c0ff">target --active</text>
+      <text x="716" y="236" fill="#e6edf3">OWASP Juice Shop <tspan fill="#3fb950">[ENGAGED]</tspan></text>
+
+      <text x="716" y="262" fill="#00aaff">$</text>
+      <rect x="732" y="250" width="9" height="15" rx="1" fill="#2ea8e8">
+        <animate attributeName="opacity" values="1;0.15;1" dur="1.4s" repeatCount="indefinite"/>
+      </rect>
+    </g>
   </g>
 </svg>
