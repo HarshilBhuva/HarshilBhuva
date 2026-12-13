@@ -24,12 +24,4 @@
   <a href="https://tryhackme.com/p/COMMANDER" target="_blank">
     <img src="assets/solar-loadout.svg" alt="TryHackMe COMMANDER Badges and Skills &amp; Tools" width="100%"/>
   </a>
-  <br/>
-  <sub>
-    Verify Badges:
-    <a href="https://tryhackme.com/COMMANDER/badges/90-day-streak?utm_campaign=social_share&utm_medium=social&utm_content=badge&utm_source=copy&sharerId=6725fe52cf0dbd27420aa137" target="_blank">90 Day Streak</a> ·
-    <a href="https://tryhackme.com/COMMANDER/badges/network-fundamentals?utm_campaign=social_share&utm_medium=social&utm_content=badge&utm_source=copy&sharerId=6725fe52cf0dbd27420aa137" target="_blank">Network Fundamentals</a> ·
-    <a href="https://tryhackme.com/COMMANDER/badges/diamond-league?utm_campaign=social_share&utm_medium=social&utm_content=badge&utm_source=copy&sharerId=6725fe52cf0dbd27420aa137" target="_blank">Diamond League</a> ·
-    <a href="https://tryhackme.com/COMMANDER/badges/sql-slayer?utm_campaign=social_share&utm_medium=social&utm_content=badge&utm_source=copy&sharerId=6725fe52cf0dbd27420aa137" target="_blank">SQL Slayer</a>
-  </sub>
 </p>

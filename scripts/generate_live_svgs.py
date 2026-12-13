@@ -857,9 +857,8 @@ def generate_solar_about(data: dict[str, Any]) -> str:
     )
 
 
-def generate_solar_loadout() -> str:
-    """Generate Solar-themed TryHackMe badges and Skills & Tools SVG."""
-    W, H = 880, 476
+def _load_loadout_assets() -> dict[str, str]:
+    """Load cached loadout assets and refresh live TryHackMe badge when reachable."""
     cache_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loadout_assets.json")
     assets: dict[str, str] = {}
     if os.path.exists(cache_path):
@@ -877,7 +876,13 @@ def generate_solar_loadout() -> str:
                 assets["thm_badge"] = "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
     except Exception:
         pass
+    return assets
 
+
+def generate_solar_loadout() -> str:
+    """Generate unified Solar-themed TryHackMe badges and Skills & Tools SVG."""
+    W, H = 880, 600
+    assets = _load_loadout_assets()
     sans = "-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',sans-serif"
     mono = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace"
 
@@ -908,26 +913,40 @@ def generate_solar_loadout() -> str:
             f'</a>'
         )
 
-    skills = [
-        "linux", "tryhackme", "burpsuite", "rust", "python",
-        "typescript", "javascript", "bash", "html5", "css3", "git",
-        "docker", "vscode", "pytorch", "jupyter", "fastapi",
-        "flask", "react", "tailwindcss", "firebase", "flutter", "figma",
+    categories = [
+        ("CYBERSECURITY", [
+            "linux", "kalilinux", "tryhackme", "burpsuite", "wireshark",
+            "nmap", "shodan", "john", "hydra", "gobuster",
+        ]),
+        ("AI / ML & LANGUAGES", [
+            "pytorch", "jupyter", "python", "rust", "typescript",
+            "javascript", "bash",
+        ]),
+        ("WEB, CLOUD & TOOLS", [
+            "fastapi", "flask", "react", "tailwindcss", "html5", "css3",
+            "firebase", "flutter", "docker", "git", "vscode", "figma",
+        ]),
     ]
     skill_els = []
-    cols = 11
-    for idx, key in enumerate(skills):
-        if key not in assets:
-            continue
-        row, col = divmod(idx, cols)
-        px = 128 + col * 58
-        py = 346 + row * 56
-        uri = assets[key]
+    step = 56
+    for c_idx, (cat_label, cat_keys) in enumerate(categories):
+        keys = [k for k in cat_keys if k in assets]
+        label_y = 354 + c_idx * 80
+        py = label_y + 12
         skill_els.append(
-            f'<rect x="{px}" y="{py}" width="44" height="44" rx="10" fill="#0d1326" fill-opacity="0.78" '
-            f'stroke="#ffd36b" stroke-opacity="0.20" stroke-width="1"/>'
-            f'<image href="{uri}" x="{px + 8}" y="{py + 8}" width="28" height="28" preserveAspectRatio="xMidYMid meet"/>'
+            f'<text x="440" y="{label_y}" text-anchor="middle" font-family="{mono}" '
+            f'font-size="10.5" font-weight="600" letter-spacing=".14em" fill="#9aa7c7">{h(cat_label)}</text>'
         )
+        row_w = len(keys) * 44 + max(0, len(keys) - 1) * (step - 44)
+        start_x = (W - row_w) // 2
+        for i, key in enumerate(keys):
+            px = start_x + i * step
+            uri = assets[key]
+            skill_els.append(
+                f'<rect x="{px}" y="{py}" width="44" height="44" rx="10" fill="#0d1326" fill-opacity="0.78" '
+                f'stroke="#ffd36b" stroke-opacity="0.20" stroke-width="1"/>'
+                f'<image href="{uri}" x="{px + 8}" y="{py + 8}" width="28" height="28" preserveAspectRatio="xMidYMid meet"/>'
+            )
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
