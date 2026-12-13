@@ -20,16 +20,6 @@
   <img src="assets/contribution-city.svg" alt="Harshil Bhuva's 3D contribution city in Solar System theme" width="100%"/>
 </p>
 
----
-
-<h3 align="center">Operator &amp; Cybersecurity</h3>
-
-<p align="center">
-  <strong>Harshil Bhuva</strong> &nbsp;·&nbsp; Security Engineer &nbsp;·&nbsp; Penetration Testing &amp; Threat Detection
-</p>
-
-<div align="center">
-
 ```typescript
 const commander: Operator = {
   name:    "Harshil Bhuva",
